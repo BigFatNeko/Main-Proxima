@@ -355,7 +355,45 @@ def meta_riga(r: dict) -> dict:
         "sconto_massimi_pct": sconto,
         "pe": _num(r.get("price_earnings_ttm")),
         "pb": _num(r.get("price_book_fq")),
+        # debito netto / EBITDA: riserva per il bilancio fortezza (occasioni.py)
+        # quando i bilanci Yahoo non lo danno
+        "nd_ebitda": _nd_ebitda(r),
     }
+
+
+def _nd_ebitda(r: dict) -> Optional[float]:
+    nd, eb = _num(r.get("net_debt_fq")), _num(r.get("ebitda_ttm"))
+    if nd is None or eb is None or eb <= 0:
+        return None
+    return round(nd / eb, 2)
+
+
+# Sotto questo numero di titoli la mediana di una famiglia non dice nulla.
+MIN_TITOLI_SCONTO_FAMIGLIA = 5
+
+
+def sconto_mediano_famiglie(righe: list[dict]) -> dict:
+    """Mediana dello sconto dai massimi a 52 settimane per famiglia.
+
+    Calcolata sull'INTERO insieme idoneo dell'universo (migliaia di titoli
+    dei mercati sviluppati), non sui soli selezionati: e' la misura di
+    "settore in contrazione" che usano i segnali d'occasione (occasioni.py).
+    """
+    import statistics
+    per_fam: dict = {}
+    for r in righe:
+        if not isinstance(r, dict):
+            continue
+        fam = r.get("famiglia")
+        sconto = r.get("sconto_massimi_pct")
+        if sconto is None and "close" in r:
+            close, alto = _num(r.get("close")), _num(r.get("price_52_week_high"))
+            if close and alto and alto > 0:
+                sconto = max(0.0, (alto - close) / alto) * 100
+        if fam and sconto is not None:
+            per_fam.setdefault(fam, []).append(float(sconto))
+    return {f: {"mediana_sconto_pct": round(statistics.median(v), 1), "n": len(v)}
+            for f, v in per_fam.items() if len(v) >= MIN_TITOLI_SCONTO_FAMIGLIA}
 
 
 def mediane_margine_operativo(righe: list[dict]) -> dict:

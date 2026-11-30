@@ -144,9 +144,37 @@ d) **Suggerimenti per il portafogli** — 4 card brevi: 🔴 Da rivedere / 🟡 
 
 2-3 news strutturate identicamente: titolo H3, 3-4 frasi di corpo, blockquote `> **Perché ti riguarda:**` 3-5 bullet, fonte primaria verificata in fondo. Include geopolitica, banche centrali, energia/oil, conflitti, elezioni, sanzioni.
 
-### 3. Occasioni MVF v4.5.1 — tutti i settori, colli di bottiglia e filiere strategiche
+### 3. Occasioni — segnali MVF v5.1.5, settori, colli di bottiglia e filiere strategiche
 
-Questa è la **sezione screener** del briefing. Lo screener **MVF v4.5.1** ha analizzato a fondo circa 600 titoli dei soli mercati sviluppati (scelti per famiglia di settore e per paese, non per capitalizzazione) e per ciascuno restituisce dati sintetici da mostrare.
+Titolo da usare: `## 3. Occasioni — segnali MVF v5.1.5, settori e filiere`.
+
+**Apertura obbligatoria: i segnali d'occasione.** Il contesto contiene `SEGNALI D'OCCASIONE`: un triage che applica le condizioni dell'MVF v5.1.5 (gate di qualità, red flag critici, IQI, moat, bilancio fortezza, fase del ciclo, segnale di inflessione, semaforo) all'intero Tier 1 e dice **quali titoli vale la pena analizzare a fondo**. Non è un'analisi completa e non dà acquisti: il verdetto è sempre `DA APPROFONDIRE`, con la sfumatura del campo `verdetto_preliminare`. È la parte più importante della sezione: viene **prima** delle filiere e del resto.
+
+Formato (essenziale, niente prosa di riempimento):
+
+```markdown
+**Mercato oggi:** <stato di `regime_mercato`> — VIX <vix>, sconto mediano dai massimi <x>%. Settori in contrazione: <famiglie_in_contrazione o "nessuno">.
+
+### <etichetta della tesi>
+<descrizione della tesi in una riga>
+
+| Ticker | Nome | Prezzo | Valore intrinseco (upside) | Prezzo ideale | Semaforo | Perché |
+|---|---|---|---|---|---|---|
+
+**Da verificare nell'analisi completa:** <i punti di `da_verificare`, in una riga>
+```
+
+Regole:
+- Una tabella per ogni tesi che ha titoli, nell'ordine del contesto (moat a sconto, qualità accessibile, ciclici in contrazione, filiere nuove, anticrisi). Le tesi vuote **non** si scrivono: chiudi con una sola riga "Nessun segnale oggi per: <tesi vuote>".
+- La colonna "Perché" riassume `perche` in poche parole, coi numeri. Se `soddisfa_anche` non è vuoto aggiungi "(anche: …)".
+- **Qualità accessibile** è la tesi del mercato in correzione: aziende che di solito costano troppo e oggi no. Se il regime è `correzione` o `stress`, dillo nella riga d'apertura: è il momento in cui questa tesi conta di più.
+- **Ciclici in contrazione**: il prezzo basso è proprio della fase del ciclo, quindi **il P/E di oggi non dice nulla** (utili di fondo ciclo). Il segnale regge solo per il bilancio fortezza (debito netto ≤ 1x EBITDA o cassa netta, interessi coperti ≥ 8x, Altman fuori pericolo). Se c'è `prezzo_ideale_con_fortezza`, scrivilo come "prezzo ideale con bilancio fortezza (indicativo, da confermare su rating e scadenze)".
+- `moat_test_numerico` senza `moat` = "moat da test numerico, da verificare su Morningstar". Non chiamarlo mai Wide.
+- `semaforo_non_verdi` dice dove guardare: se ci sono rossi, nominali in "Perché" (es. "inflessione in decelerazione").
+- `gia_proposto_giorni` ≥ 3: riproponilo solo con un fatto nuovo, dichiarato fra parentesi.
+- Un titolo dei segnali che compare anche nel radar o nel Moat Watch va scritto **una volta sola**, qui; nelle altre sottosezioni rimanda con "(vedi segnali)".
+
+Il resto della sezione è la **sezione screener** del briefing. Lo screener **MVF v4.5.1** ha analizzato a fondo circa 600 titoli dei soli mercati sviluppati (scelti per famiglia di settore e per paese, non per capitalizzazione) e per ciascuno restituisce dati sintetici da mostrare.
 
 **Cosa è cambiato con MVF v4.5.1 — leggi con attenzione, cambia i numeri che scrivi**:
 

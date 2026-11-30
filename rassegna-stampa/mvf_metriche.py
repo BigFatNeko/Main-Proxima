@@ -99,7 +99,9 @@ def test_moat(roic_serie: list, wacc: Optional[float],
               op_margin: Optional[float], mediana_op_margin: Optional[float],
               roic_incrementale: Optional[float]) -> tuple[bool, dict]:
     """Confermato se >= 3 test su 4 sono veri. Il test (3), quota di mercato,
-    non e' ricavabile da Yahoo: i tre restanti devono passare tutti."""
+    non e' ricavabile da Yahoo: per la MVF v5.1.5 (Sez. 3-ter) "il test si
+    giudica sugli altri tre, confermato se >= 2 su 3". Fino al 30 novembre
+    2026 qui si chiedevano tutti e tre: era piu' severo della specifica."""
     esiti: dict = {}
     if wacc is not None:
         ok = [r for r in roic_serie if r is not None]
@@ -111,7 +113,7 @@ def test_moat(roic_serie: list, wacc: Optional[float],
     if roic_incrementale is not None and wacc is not None:
         esiti["roic_incrementale_3y"] = roic_incrementale >= wacc + 0.05
     veri = sum(1 for v in esiti.values() if v)
-    confermato = veri >= 3 or (len(esiti) == 3 and veri == 3)
+    confermato = veri >= 2
     return confermato, esiti
 
 

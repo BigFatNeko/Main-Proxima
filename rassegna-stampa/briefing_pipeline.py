@@ -64,11 +64,13 @@ try:
     from . import radar as radar_mod
     from . import moat as moat_store
     from . import moat_watch as moat_watch_mod
+    from . import occasioni as occasioni_mod
 except ImportError:
     import costi_italia as costi
     import radar as radar_mod
     import moat as moat_store
     import moat_watch as moat_watch_mod
+    import occasioni as occasioni_mod
 
 
 # =============================================================================
@@ -1209,6 +1211,19 @@ def build_user_prompt(user_data, screener_data, market, todo, previous, mode,
         log.warning("Moat Watch non costruito (%s: %s)", type(e).__name__, e)
         watch = {}
 
+    # Segnali d'occasione: triage con le regole MVF v5.1.5 (occasioni.py)
+    try:
+        segnali = occasioni_mod.costruisci(
+            tier1, ctx, gia_visti, in_portafoglio, nordico_ammesso,
+            mercato_ammesso=_mercato_sviluppato)
+        log.info("Segnali d'occasione (MVF %s): regime %s, %s",
+                 segnali["versione_mvf"], segnali["regime_mercato"]["stato"],
+                 ", ".join(f"{t}={v['candidati_totali']}"
+                           for t, v in segnali["tesi"].items()))
+    except Exception as e:
+        log.warning("Segnali d'occasione non costruiti (%s: %s)", type(e).__name__, e)
+        segnali = {}
+
     # Lookup Tier 1 per ticker symbol (per cross-reference filiere ↔ MVF)
     tier1_lookup: dict = {}
     for c in tier1:
@@ -1338,6 +1353,14 @@ MOAT WATCH (sezione 3c) — vantaggi competitivi, ingressi e uscite.
 WIDE = rating Morningstar vero (da VanEck), con P/FV = prezzo / fair value di
 Morningstar alla data indicata. NARROW = SOLO test numerico, non Morningstar.
 {json.dumps(_watch_compatto(watch), indent=1, ensure_ascii=False, default=str)[:14000]}
+SEGNALI D'OCCASIONE (sezione 3, apertura) — triage con le regole MVF v5.1.5.
+NON e' un'analisi completa: dice quali titoli meritano l'analisi MVF
+completa, perche' (`perche`) e cosa va verificato (`da_verificare`). Il
+verdetto e' sempre "DA APPROFONDIRE": mai scrivere "compra" su questa base.
+`regime_mercato` e' un'euristica del briefing (VIX e sconto mediano dai
+massimi), non un indicatore MVF. Gia' esclusi: gate, astensioni, red flag
+critici, IQI < 30, fair value non credibili, titoli in portafoglio.
+{json.dumps(segnali, indent=1, ensure_ascii=False, default=str)[:14000]}
 {spec_section}{special_section}
 {filiere_section}
 
