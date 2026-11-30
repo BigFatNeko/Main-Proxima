@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Optional
 
 import costi_italia as costi
-from radar import UPSIDE_MAX_CREDIBILE
+from radar import UPSIDE_MAX_CREDIBILE, upside_pct
 
 log = logging.getLogger("moat_watch")
 
@@ -43,10 +43,7 @@ def _base(t: str) -> str:
 
 def _riga(tkr: str, voce: dict, c: Optional[dict], in_portafoglio: set) -> dict:
     sc = (c or {}).get("mvf_scoring") or {}
-    val = (c or {}).get("mvf_valuation") or {}
-    up = val.get("upside_at_current_pct")
-    if up is None and c and c.get("intrinsic_value") and c.get("price"):
-        up = (c["intrinsic_value"] / c["price"] - 1) * 100
+    up = upside_pct(c) if c else None
     # oltre la soglia e' un artefatto del modello (visto: +2.610%, +3.200%)
     if up is not None and up > UPSIDE_MAX_CREDIBILE:
         up = None
@@ -89,9 +86,7 @@ def _valutazione_credibile(c: dict) -> bool:
     val = c.get("mvf_valuation") or {}
     if val.get("dispersion_flag") == "dispersione_alta" or val.get("abstain"):
         return False
-    up = val.get("upside_at_current_pct")
-    if up is None and c.get("intrinsic_value") and c.get("price"):
-        up = (c["intrinsic_value"] / c["price"] - 1) * 100
+    up = upside_pct(c)
     return up is None or up <= UPSIDE_MAX_CREDIBILE
 
 

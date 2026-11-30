@@ -52,6 +52,7 @@ import statistics
 from typing import Callable, Optional
 
 import costi_italia as costi
+import radar
 import universo
 
 VERSIONE_MVF = "5.1.5"
@@ -185,13 +186,8 @@ def _num(x) -> Optional[float]:
 
 
 def _upside_pct(c: dict) -> Optional[float]:
-    up = (c.get("mvf_valuation") or {}).get("upside_at_current_pct")
-    if up is not None:
-        return _num(up)
-    fv, px = _num(c.get("intrinsic_value")), _num(c.get("price"))
-    if fv and px and px > 0:
-        return (fv / px - 1) * 100
-    return None
+    """In punti percentuali: vedi radar.upside_pct per l'unita' del campo."""
+    return _num(radar.upside_pct(c))
 
 
 def _famiglia(c: dict) -> Optional[str]:

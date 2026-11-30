@@ -976,7 +976,9 @@ def _mvf_synthesis(c: dict) -> dict:
         # 5. PREZZO IDEALE DI ACQUISTO CON MoS
         "prezzo_ideale_acquisto": c.get("ideal_purchase_price_mos"),
         "margin_of_safety_pct": c.get("margin_of_safety_pct"),
-        "upside_vs_current": val.get("upside_at_current_pct"),
+        # in punti percentuali (+25.0 = +25%): il campo dello screener e' una frazione
+        "upside_vs_valore_intrinseco_pct": (
+            None if radar_mod.upside_pct(c) is None else round(radar_mod.upside_pct(c), 1)),
         # Red flags critici (solo flag se presenti)
         "red_flags_critici": (c.get("mvf_red_flags") or {}).get("critical", []),
     }

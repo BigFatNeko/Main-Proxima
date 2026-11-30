@@ -2327,10 +2327,14 @@ def apply_mvf_valuation(c, data: dict, market: str) -> None:
         second_signal=second_signal,
         is_saas_growth=is_saas)
     c.quality_gates = asdict(gates)
+    # Senza la riga "Total Debt" il debito vale 0 e il debito netto diventa
+    # -cassa: un'azienda indebitata sembrerebbe a cassa netta. Per il
+    # bilancio fortezza un dato mancante resta mancante (riserva: TradingView).
+    debito_noto = safe_row(bs, "Total Debt") is not None
     c.solidita = {
-        "net_debt": net_debt,
-        "net_debt_ebitda": round(nde, 3) if nde is not None else (
-            round(net_debt / ebitda, 3) if (ebitda and ebitda > 0 and net_debt is not None) else None),
+        "net_debt": net_debt if debito_noto else None,
+        "net_debt_ebitda": (round(net_debt / ebitda, 3)
+                            if (debito_noto and ebitda and ebitda > 0) else None),
         "interest_coverage": round(int_cov, 2) if int_cov is not None else None,
     }
 
