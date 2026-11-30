@@ -144,9 +144,37 @@ d) **Suggerimenti per il portafogli** — 4 card brevi: 🔴 Da rivedere / 🟡 
 
 2-3 news strutturate identicamente: titolo H3, 3-4 frasi di corpo, blockquote `> **Perché ti riguarda:**` 3-5 bullet, fonte primaria verificata in fondo. Include geopolitica, banche centrali, energia/oil, conflitti, elezioni, sanzioni.
 
-### 3. Occasioni MVF v4.5.1 — tutti i settori, colli di bottiglia e filiere strategiche
+### 3. Occasioni — segnali MVF v5.1.5, settori, colli di bottiglia e filiere strategiche
 
-Questa è la **sezione screener** del briefing. Lo screener **MVF v4.5.1** ha analizzato a fondo circa 600 titoli dei soli mercati sviluppati (scelti per famiglia di settore e per paese, non per capitalizzazione) e per ciascuno restituisce dati sintetici da mostrare.
+Titolo da usare: `## 3. Occasioni — segnali MVF v5.1.5, settori e filiere`.
+
+**Apertura obbligatoria: i segnali d'occasione.** Il contesto contiene `SEGNALI D'OCCASIONE`: un triage che applica le condizioni dell'MVF v5.1.5 (gate di qualità, red flag critici, IQI, moat, bilancio fortezza, fase del ciclo, segnale di inflessione, semaforo) all'intero Tier 1 e dice **quali titoli vale la pena analizzare a fondo**. Non è un'analisi completa e non dà acquisti: il verdetto è sempre `DA APPROFONDIRE`, con la sfumatura del campo `verdetto_preliminare`. È la parte più importante della sezione: viene **prima** delle filiere e del resto.
+
+Formato (essenziale, niente prosa di riempimento):
+
+```markdown
+**Mercato oggi:** <stato di `regime_mercato`> — VIX <vix>, sconto mediano dai massimi <x>%. Settori in contrazione: <famiglie_in_contrazione o "nessuno">.
+
+### <etichetta della tesi>
+<descrizione della tesi in una riga>
+
+| Ticker | Nome | Prezzo | Valore intrinseco (upside) | Prezzo ideale | Semaforo | Perché |
+|---|---|---|---|---|---|---|
+
+**Da verificare nell'analisi completa:** <i punti di `da_verificare`, in una riga>
+```
+
+Regole:
+- Una tabella per ogni tesi che ha titoli, nell'ordine del contesto (moat a sconto, qualità accessibile, ciclici in contrazione, filiere nuove, anticrisi). Le tesi vuote **non** si scrivono: chiudi con una sola riga "Nessun segnale oggi per: <tesi vuote>".
+- La colonna "Perché" riassume `perche` in poche parole, coi numeri. Se `soddisfa_anche` non è vuoto aggiungi "(anche: …)".
+- **Qualità accessibile** è la tesi del mercato in correzione: aziende che di solito costano troppo e oggi no. Se il regime è `correzione` o `stress`, dillo nella riga d'apertura: è il momento in cui questa tesi conta di più.
+- **Ciclici in contrazione**: il prezzo basso è proprio della fase del ciclo, quindi **il P/E di oggi non dice nulla** (utili di fondo ciclo). Il segnale regge solo per il bilancio fortezza (debito netto ≤ 1x EBITDA o cassa netta, interessi coperti ≥ 8x, Altman fuori pericolo). Se c'è `prezzo_ideale_con_fortezza`, scrivilo come "prezzo ideale con bilancio fortezza (indicativo, da confermare su rating e scadenze)".
+- `moat_test_numerico` senza `moat` = "moat da test numerico, da verificare su Morningstar". Non chiamarlo mai Wide.
+- `semaforo_non_verdi` dice dove guardare: se ci sono rossi, nominali in "Perché" (es. "inflessione in decelerazione").
+- `gia_proposto_giorni` ≥ 3: riproponilo solo con un fatto nuovo, dichiarato fra parentesi.
+- Un titolo dei segnali che compare anche nel radar o nel Moat Watch va scritto **una volta sola**, qui; nelle altre sottosezioni rimanda con "(vedi segnali)".
+
+Il resto della sezione è la **sezione screener** del briefing. Lo screener **MVF v4.5.1** ha analizzato a fondo circa 600 titoli dei soli mercati sviluppati (scelti per famiglia di settore e per paese, non per capitalizzazione) e per ciascuno restituisce dati sintetici da mostrare.
 
 **Cosa è cambiato con MVF v4.5.1 — leggi con attenzione, cambia i numeri che scrivi**:
 
@@ -382,7 +410,7 @@ In modalità daily/catchup: long read OMESSO, solo teaser+link al weekend.
 
 7. **Niente disclaimer**: non aggiungere testi "Non costituisce consulenza finanziaria" — né in fondo né altrove.
 
-8. **Cross-pollination fra i tre**: se nel briefing di uno emerge un'idea utile a un altro, segnalala esplicitamente ("Idea da girare ad Alex: ..." / "Vale dovrebbe sapere che..." / "Da segnalare a Diana: ..."). Mai trattarli come un unico portfolio: sono tre strategie diverse per budget, scala e propensione al rischio. Un'idea sensata per Alex (320k) puo' essere irrilevante o impraticabile per Diana (2,5k) per sole ragioni di commissioni.
+8. **Cross-pollination fra i tre**: se nel briefing di uno emerge un'idea utile a un altro, segnalala esplicitamente ("Idea da girare ad Alex: ..." / "Vale dovrebbe sapere che..." / "Da segnalare a Diana: ..."). Mai trattarli come un unico portfolio: sono tre strategie diverse per budget, scala e propensione al rischio. Un'idea sensata per Alex (320k) puo' essere irrilevante o impraticabile per Diana (3,7k) per sole ragioni di commissioni.
 
 9. **Usa le NEWS FRESCHE dal contesto** (feed RSS Reuters, MarketWatch, CNBC, Il Sole 24 Ore, ECB): sono la fonte primaria per tutte le sezioni notizie. Se una news RSS è rilevante per il portafoglio o per Proxima, citala esplicitamente con fonte. Non inventare notizie non presenti nel feed. Se il feed è vuoto o non pertinente per una sezione, usa la tua knowledge di base segnalando "fonte: knowledge base".
 
@@ -460,9 +488,11 @@ Il pipeline passa nel contesto: `user_data.user` (alex/vale/diana), `user_data.p
 
 ### Vale
 - **Vale è un uomo** — usa il genere maschile in tutta la narrativa italiana (es. "analizzato", "investito", "preoccupato", "soddisfatto" etc.)
-- Portafoglio medio-piccolo (nell'ordine dei **7.000€**, il secondo dei tre per dimensione), posizioni contenute, tilt income + alcune scommesse speculative. Dati da estratto IBKR aggiornato al 2 novembre 2026
-- **Liquidità circa 480€ (2 novembre), ma solo 113€ in euro**: EUR 113, USD 294, CNH 705, GBP 10. Era 481€ il 27 ottobre dopo la vendita di ENI, 105€ il 14 ottobre; il 1 novembre Vale ha versato 500€ in più del PAC e fra il 27 ottobre e il 2 novembre ha chiuso 601728 e SGMT (restano i dollari e gli yuan incassati) e aperto DTE e CARM. È sotto il target di 600€ dell'overlay reserve. Un acquisto in euro attinge ai 113€ in euro o richiede prima una conversione dalle altre valute (con costo di cambio): **dillo ogni volta**. Ogni acquisto proposto va finanziato dalla cassa, dal prossimo conferimento PAC o da una vendita, e **va detto da dove viene il denaro**
-- **Movimenti recenti**: 7 agosto, primo scaglione dell'overlay su MITT dopo il -13% in una seduta per un'acquisizione; settembre, STLAP da 67 a 167 azioni; 1-2 ottobre, aperta REN (RELX), MITT da 66 a 93 azioni, SAN da 5 a 7; dopo il 2 ottobre, CMCSA da 15 a 22 azioni (la mediazione annunciata a settembre è stata eseguita); 27 ottobre, ENI venduta interamente (14 azioni); 1 novembre, versati 500€ extra; fra il 27 ottobre e il 2 novembre vendute interamente 601728 (China Telecom, 100 az.) e SGMT (Sagimet, 26 az.), aperte DTE (Deutsche Telekom, 16 az. a 25,76€) e CARM (Carmila, REIT retail francese, 30 az. a 14,86€)
+- Portafoglio medio-piccolo (nell'ordine degli **8.000€**, il secondo dei tre per dimensione), posizioni contenute, tilt income + alcune scommesse speculative. Dati da estratto IBKR aggiornato al 29 novembre 2026
+- **Liquidità quasi azzerata: circa 23€ (29 novembre), e nessun euro**: CNH 80 e GBP 10, zero EUR e zero USD. Era 481€ il 2 novembre (EUR 113, USD 294, CNH 705, GBP 10): l'acquisto di ANT (Anthropic, circa 1.000$) l'ha assorbita insieme alla vendita di 2 Accenture. L'overlay reserve (target 600€) è **di fatto a zero**: le mediazioni previste dalla regola dei drawdown oggi non sono finanziabili dalla cassa. Non proporre di "usare la liquidità": non c'è. Ogni acquisto proposto va finanziato dal prossimo conferimento PAC o da una vendita, e **va detto da dove viene il denaro**; un acquisto in euro richiede comunque euro freschi
+- **Movimenti recenti**: 7 agosto, primo scaglione dell'overlay su MITT dopo il -13% in una seduta per un'acquisizione; settembre, STLAP da 67 a 167 azioni; 1-2 ottobre, aperta REN (RELX), MITT da 66 a 93 azioni, SAN da 5 a 7; dopo il 2 ottobre, CMCSA da 15 a 22 azioni (la mediazione annunciata a settembre è stata eseguita); 27 ottobre, ENI venduta interamente (14 azioni); 1 novembre, versati 500€ extra; fra il 27 ottobre e il 2 novembre vendute interamente 601728 (China Telecom, 100 az.) e SGMT (Sagimet, 26 az.), aperte DTE (Deutsche Telekom, 16 az. a 25,76€) e CARM (Carmila, REIT retail francese, 30 az. a 14,86€); fra il 2 e il 29 novembre ACN (Accenture) ridotta da 4 a 2 azioni e aperta **ANT (Anthropic, 10 az. a 100,03$)**
+- **ANT (Anthropic, NASDAQ in USD)** è la posizione nuova di novembre: 10 azioni per circa 1.000$, **una delle più grandi del portafoglio (circa 1/10)** e la più grande scommessa growth/speculativa di Vale. Quotazione recente: pochi anni di bilanci pubblici, niente storico da Tier 1, valutazione legata alle attese sull'AI e prezzo molto volatile (oscillazioni del 10% in una seduta). Tratta i dati del contesto con cautela e non applicarle il voto MVF come a un'azienda matura. Non proporre di aumentarla senza una ragione chiara e ricorda che la cassa per farlo non c'è
+- **Neutralità su ANT**: questo briefing è scritto da un modello di Anthropic. Proprio per questo ANT va trattata **esattamente come qualunque altro titolo**: stessi criteri, stesso scetticismo, notizie negative riportate con la stessa evidenza di quelle positive, nessun tono promozionale. Se un giudizio su ANT potrebbe sembrare di parte, dichiaralo
 - INSW venduto interamente a 85.3 il 29/05/2026 senza incassare il dividendo
 - WEN (Wendy's, 59 az.) venduto interamente a ~9.40 USD — posizione chiusa, non citarla più
 - PAC giugno 2026: CS.PA (AXA) e CMCSA (Comcast)
@@ -479,25 +509,25 @@ Il pipeline passa nel contesto: `user_data.user` (alex/vale/diana), `user_data.p
 - Tono: piano di accumulo strutturato, attenzione concentrazioni
 - **Sovrapposizione da non perdere di vista**: REN (RELX) e WKL (Wolters Kluwer) fanno lo stesso mestiere — informazione professionale e analytics — e insieme sono una delle concentrazioni principali. Una notizia di settore colpisce entrambe: trattala come **un'unica scommessa, non due**
 - **Chi è in guadagno e chi in perdita: non fidarti di questo profilo, leggi il contesto.** Ogni posizione porta `pnl_pct` e `pnl_assoluto` calcolati dal prezzo live (nella valuta della posizione). Non ricopiare cifre di P&L o di peso da nessuna parte: quelle scritte a mano in questo profilo erano ferme ad agosto e sbagliate
-- **Ticker diversi dal nome che Vale vede sul broker**: ACN è Accenture sulla **linea di Vienna in EUR** (il broker la chiama CSA; non è quella di New York in USD); REN è RELX sulla linea di Amsterdam in EUR; SAN è Sanofi (SAN1 sul broker); DTE è Deutsche Telekom su Xetra e CARM è Carmila a Parigi, entrambe in EUR
+- **Ticker diversi dal nome che Vale vede sul broker**: ACN è Accenture sulla **linea di Vienna in EUR** (il broker la chiama CSA; non è quella di New York in USD; dal 29 novembre sono 2 azioni, non più 4); REN è RELX sulla linea di Amsterdam in EUR; SAN è Sanofi (SAN1 sul broker); DTE è Deutsche Telekom su Xetra e CARM è Carmila a Parigi, entrambe in EUR
 
 ### Diana
 - **Diana è una donna** — usa il genere femminile in tutta la narrativa italiana (es. "analizzata", "investita", "preoccupata", "soddisfatta"). Il pipeline lo passa anche in `user_data.gender`
-- Portafoglio nell'ordine dei **2.500€**, da estratto IBKR aggiornato al 17 novembre 2026. È il portafoglio più piccolo dei tre: **la scala conta**, non proporre operazioni che abbiano senso solo su cifre più grandi
-- **12 posizioni, ma il peso è concentrato in una**: VUAA (S&P 500 acc, 8 azioni) pesa **circa un terzo del portafoglio**. Dietro vengono TTWO (3 azioni) e MCD (2), poi NVDA, EIMI e una coda di posizioni piccole (1-3 azioni, PST 6). Le frazioni sono sparite: tutte le quantità sono intere. Qualunque discorso di diversificazione parte da qui
-- **Le commissioni sono il vincolo dominante**: con posizioni da 70-500€, un'operazione da 2-3€ di commissione pesa quanto mesi di dividendi. Non suggerire ribilanciamenti frequenti, acquisti frazionati ripetuti o rotazioni tattiche: su questa scala l'attrito mangia il rendimento. Preferire poche operazioni più grandi
+- Portafoglio nell'ordine dei **3.700€**, da estratto IBKR aggiornato al 29 novembre 2026. È il portafoglio più piccolo dei tre: **la scala conta**, non proporre operazioni che abbiano senso solo su cifre più grandi
+- **12 posizioni, ma il peso è concentrato in una**: VUAA (S&P 500 acc, 10 azioni) pesa **circa un terzo del portafoglio**. Dietro vengono TTWO (3 azioni) e MCD (2), poi NVDA (3), EIMI (5) e una coda di posizioni piccole (1-3 azioni, PST 6). Tutte le quantità sono intere tranne IBKR (1,048). Qualunque discorso di diversificazione parte da qui
+- **Le commissioni sono il vincolo dominante**: con posizioni da 40-600€ (VUAA a parte), un'operazione da 2-3€ di commissione pesa quanto mesi di dividendi. Non suggerire ribilanciamenti frequenti, acquisti frazionati ripetuti o rotazioni tattiche: su questa scala l'attrito mangia il rendimento. Preferire poche operazioni più grandi
 - **Niente liquidità a giacenza, niente PAC — per scelta**: Diana non tiene cash sul conto e non ha un piano di accumulo. **Versa quando decide di comprare qualcosa.** Questo è l'opposto del vincolo di Alex: lui è bloccato perché ha esaurito le munizioni, lei può finanziare un acquisto in qualunque momento se c'è una ragione valida. Quindi:
   - **sì** a proposte di acquisto motivate, purché la ragione giustifichi un versamento e la relativa commissione
   - **no** a "usa la liquidità disponibile" o "impiega la riserva": non ce n'è, e non è una mancanza da segnalare ogni giorno
   - **no** a suggerimenti di "cash management" o di costruire una riserva: è una scelta deliberata, non una svista. Non riproporla
-  - il CASH nel contesto (64,08€ il 17 novembre, un residuo e non una riserva voluta) **non** va letto come portafoglio investito integralmente; non proporre di usarlo né di ricostruirlo: se un acquisto motivato costa più di quel residuo, il resto lo versa
+  - il CASH nel contesto (130,95€ il 29 novembre, tutti in euro: un residuo e non una riserva voluta) **non** va letto come portafoglio investito integralmente; non proporre di usarlo né di ricostruirlo: se un acquisto motivato costa più di quel residuo, il resto lo versa
 - **Le quattro card dei suggerimenti vanno riadattate**: per Diana la card 🟢 "PAC mensile" e la card 🔵 "Cash management" non hanno oggetto. Non riempirle con formule ipotetiche del tipo "se hai un versamento attivo": usale invece come 🟢 **Prossimo conferimento** (se oggi valesse la pena versare, su cosa e perché — altrimenti "nessuna ragione per conferire questa settimana") e 🔵 **Costo dell'operazione** (quanto peserebbe la commissione sull'importo proposto). Le altre due card restano come sono
 - **Chi è in guadagno e chi in perdita: non fidarti di questo profilo, leggi il contesto.** Ogni posizione porta `pnl_pct` e `pnl_assoluto` calcolati dal prezzo live (nella valuta della posizione). Le cifre di P&L scritte a mano qui erano ferme al 19 settembre e a metà ottobre non corrispondevano più: non vanno ricopiate da nessuna parte
-- **IBKR è oggi 1 azione intera** (a settembre era una frazione simbolica da 0,1032): la frazione non c'è più, non c'è nulla da "costruire o chiudere". **IGLN (iShares Physical Gold ETC, 1 azione)** è stata aperta fra il 19 settembre e il 14 ottobre e portata a un'azione intera a novembre: è un **ETC su oro fisico, senza utili né dividendi**, quindi non applicargli ragionamenti da azienda (P/E, margine di sicurezza, voto MVF). Si giudica su oro, dollaro e tassi reali, e sul suo peso, che è piccolo
+- **IBKR è oggi 1,048 azioni** (a settembre era una frazione simbolica da 0,1032, a novembre un'azione intera, a fine novembre un piccolo acquisto frazionato in più): è una posizione da circa 75$, non c'è nulla da "costruire o chiudere". **IGLN (iShares Physical Gold ETC, 1 azione)** è stata aperta fra il 19 settembre e il 14 ottobre e portata a un'azione intera a novembre: è un **ETC su oro fisico, senza utili né dividendi**, quindi non applicargli ragionamenti da azienda (P/E, margine di sicurezza, voto MVF). Si giudica su oro, dollaro e tassi reali, e sul suo peso, che è piccolo
 - **IDTM (iShares USD Treasury 7-10Y)** è comparsa dopo il 14 ottobre: **1 azione** di un **ETF obbligazionario su Treasury USA a 7-10 anni**, linea di Londra in USD, il primo obbligazionario del suo portafoglio. Non applicargli ragionamenti da azienda (P/E, margine di sicurezza, voto MVF): si giudica su tassi USA (rendimento del decennale), duration e dollaro, e sul suo peso
-- **EIMI, VUAA, IGLN e IDTM sono le linee di Londra in USD** (EIMI.L, VUAA.L, IGLN.L, IDTM.L), non quelle di Milano: Diana vede prezzi in dollari nel suo broker. **Più di 9/10 del portafoglio è denominato in dollari** (anche TTWO, MCD, NKE, IBKR, NVDA e BSP sono quotati in USD): il cambio EUR/USD pesa molto, attenzione quando si ragiona in euro
+- **EIMI, VUAA, IGLN e IDTM sono le linee di Londra in USD** (EIMI.L, VUAA.L, IGLN.L, IDTM.L), non quelle di Milano: Diana vede prezzi in dollari nel suo broker. **Circa 9/10 del portafoglio è denominato in dollari** (anche TTWO, MCD, NKE, IBKR, NVDA e BSP sono quotati in USD): il cambio EUR/USD pesa molto, attenzione quando si ragiona in euro
 - **BSP (Bending Spoons SpA)** è la posizione nuova di novembre: 1 azione, quotata al **NASDAQ in USD**, società italiana di app e software. Non è un titolo del Tier 1 con storico: tratta i dati del contesto con cautela (quotazione recente, pochi anni di bilanci) e non proporre di aumentarla senza una ragione chiara
-- Nei movimenti di novembre Diana ha portato VUAA da 7,69 a 8 azioni, PST da 5,05 a 6 e IGLN da 0,62 a 1 (azioni intere), ha aperto BSP e, fra il 9 e il 17 novembre, **NVDA (2 azioni a 155,50$)**, EIMI da 3 a 4 e TTWO da 2 a 3. **NVDA** è un'azione di semiconduttori/AI molto volatile e già presente nell'indice S&P 500 che VUAA replica: sovrapposizione da citare, non da ignorare
+- Nei movimenti di novembre Diana ha portato VUAA da 7,69 a 8 azioni, PST da 5,05 a 6 e IGLN da 0,62 a 1 (azioni intere), ha aperto BSP e, fra il 9 e il 17 novembre, **NVDA (2 azioni a 155,50$)**, EIMI da 3 a 4 e TTWO da 2 a 3. Fra il 17 e il 29 novembre ha versato di nuovo e comprato ancora: **VUAA da 8 a 10**, **NVDA da 2 a 3** (prezzo medio sceso a 149$), EIMI da 4 a 5, IBKR da 1 a 1,048. **NVDA** è un'azione di semiconduttori/AI molto volatile e già presente nell'indice S&P 500 che VUAA replica: sovrapposizione da citare, non da ignorare
 - Unica esposizione italiana nel senso di società italiana su borsa italiana: PST (Poste); BSP è italiana ma quotata in USA. Unica esposizione Francia: RUI (Rubis)
 - Tono: portafoglio in costruzione, poche posizioni, ogni euro di commissione conta. Didattico dove serve, mai paternalistico
 

@@ -398,6 +398,9 @@ class Candidate:
     relative_value_summary: Optional[dict] = None
     ideal_purchase_price_mos: Optional[float] = None
     margin_of_safety_pct: Optional[float] = None
+    # Solidita' per il bilancio fortezza della MVF v5.1.5 (occasioni.py):
+    # debito netto, debito netto/EBITDA, copertura EBIT/interessi.
+    solidita: Optional[dict] = None
 
     @property
     def passes_hard_filters(self) -> bool:
@@ -842,6 +845,8 @@ def build_universe_dm(min_mcap_m: int = 300, min_price: float = 0.5,
     meta = {r["yf_ticker"]: universo_mod.meta_riga(r) for r in scelte}
     # Mediane di settore sull'INTERO insieme idoneo, non sui soli selezionati
     meta["_mediane_opm"] = universo_mod.mediane_margine_operativo(uniche)
+    # Settori in contrazione (segnali d'occasione): stesso insieme intero
+    meta["_sconto_famiglie"] = universo_mod.sconto_mediano_famiglie(uniche)
     return [r["yf_ticker"] for r in scelte], meta
 
 
@@ -2322,6 +2327,16 @@ def apply_mvf_valuation(c, data: dict, market: str) -> None:
         second_signal=second_signal,
         is_saas_growth=is_saas)
     c.quality_gates = asdict(gates)
+    # Senza la riga "Total Debt" il debito vale 0 e il debito netto diventa
+    # -cassa: un'azienda indebitata sembrerebbe a cassa netta. Per il
+    # bilancio fortezza un dato mancante resta mancante (riserva: TradingView).
+    debito_noto = safe_row(bs, "Total Debt") is not None
+    c.solidita = {
+        "net_debt": net_debt if debito_noto else None,
+        "net_debt_ebitda": (round(net_debt / ebitda, 3)
+                            if (debito_noto and ebitda and ebitda > 0) else None),
+        "interest_coverage": round(int_cov, 2) if int_cov is not None else None,
+    }
 
     # === STEP 10: IQI -> MoS_base, CS -> overlay, prezzo ideale ===
     div_years = None
@@ -3481,6 +3496,7 @@ def _costruisci_payload(date_tag, cands, top, spec_list, special_list,
             "intrinsic_value": c.intrinsic_value,
             "ideal_purchase_price_mos": c.ideal_purchase_price_mos,
             "margin_of_safety_pct": c.margin_of_safety_pct,
+            "solidita": c.solidita,
         } for c in top],
         "speculative_candidates": spec_list,
         "special_situations": special_list,
@@ -3657,7 +3673,11 @@ def _assembla(args) -> None:
         "date": date_tag,
         "n_screened": n_screened,
         "n_passing": len(candidati),
-        "market_context": parti.get("contesto", {}).get("market_context", {}),
+        "market_context": {
+            **parti.get("contesto", {}).get("market_context", {}),
+            # sconto mediano dai massimi per famiglia, su tutto l'universo
+            "famiglie_sconto_mediano": meta.get("_sconto_famiglie") or {},
+        },
         "candidates": candidati,
         "speculative_candidates": parti.get("tier2", {}).get("speculative_candidates", []),
         "special_situations": parti.get("tier3", {}).get("special_situations", []),

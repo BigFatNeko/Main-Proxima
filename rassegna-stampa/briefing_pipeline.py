@@ -64,11 +64,13 @@ try:
     from . import radar as radar_mod
     from . import moat as moat_store
     from . import moat_watch as moat_watch_mod
+    from . import occasioni as occasioni_mod
 except ImportError:
     import costi_italia as costi
     import radar as radar_mod
     import moat as moat_store
     import moat_watch as moat_watch_mod
+    import occasioni as occasioni_mod
 
 
 # =============================================================================
@@ -974,7 +976,9 @@ def _mvf_synthesis(c: dict) -> dict:
         # 5. PREZZO IDEALE DI ACQUISTO CON MoS
         "prezzo_ideale_acquisto": c.get("ideal_purchase_price_mos"),
         "margin_of_safety_pct": c.get("margin_of_safety_pct"),
-        "upside_vs_current": val.get("upside_at_current_pct"),
+        # in punti percentuali (+25.0 = +25%): il campo dello screener e' una frazione
+        "upside_vs_valore_intrinseco_pct": (
+            None if radar_mod.upside_pct(c) is None else round(radar_mod.upside_pct(c), 1)),
         # Red flags critici (solo flag se presenti)
         "red_flags_critici": (c.get("mvf_red_flags") or {}).get("critical", []),
     }
@@ -1209,6 +1213,19 @@ def build_user_prompt(user_data, screener_data, market, todo, previous, mode,
         log.warning("Moat Watch non costruito (%s: %s)", type(e).__name__, e)
         watch = {}
 
+    # Segnali d'occasione: triage con le regole MVF v5.1.5 (occasioni.py)
+    try:
+        segnali = occasioni_mod.costruisci(
+            tier1, ctx, gia_visti, in_portafoglio, nordico_ammesso,
+            mercato_ammesso=_mercato_sviluppato)
+        log.info("Segnali d'occasione (MVF %s): regime %s, %s",
+                 segnali["versione_mvf"], segnali["regime_mercato"]["stato"],
+                 ", ".join(f"{t}={v['candidati_totali']}"
+                           for t, v in segnali["tesi"].items()))
+    except Exception as e:
+        log.warning("Segnali d'occasione non costruiti (%s: %s)", type(e).__name__, e)
+        segnali = {}
+
     # Lookup Tier 1 per ticker symbol (per cross-reference filiere ↔ MVF)
     tier1_lookup: dict = {}
     for c in tier1:
@@ -1338,6 +1355,14 @@ MOAT WATCH (sezione 3c) — vantaggi competitivi, ingressi e uscite.
 WIDE = rating Morningstar vero (da VanEck), con P/FV = prezzo / fair value di
 Morningstar alla data indicata. NARROW = SOLO test numerico, non Morningstar.
 {json.dumps(_watch_compatto(watch), indent=1, ensure_ascii=False, default=str)[:14000]}
+SEGNALI D'OCCASIONE (sezione 3, apertura) — triage con le regole MVF v5.1.5.
+NON e' un'analisi completa: dice quali titoli meritano l'analisi MVF
+completa, perche' (`perche`) e cosa va verificato (`da_verificare`). Il
+verdetto e' sempre "DA APPROFONDIRE": mai scrivere "compra" su questa base.
+`regime_mercato` e' un'euristica del briefing (VIX e sconto mediano dai
+massimi), non un indicatore MVF. Gia' esclusi: gate, astensioni, red flag
+critici, IQI < 30, fair value non credibili, titoli in portafoglio.
+{json.dumps(segnali, indent=1, ensure_ascii=False, default=str)[:14000]}
 {spec_section}{special_section}
 {filiere_section}
 
@@ -1434,6 +1459,79 @@ def _format_date_it(dt: datetime) -> str:
 # STEP 5 — RENDER HTML
 # =============================================================================
 
+_H2 = re.compile(r"<h2[^>]*>(.*?)</h2>", re.S | re.I)
+_NUMERO_SEZIONE = re.compile(r"^\s*(\d+)([a-z]?)\s*[.)]\s*")
+
+
+def _testo(html: str) -> str:
+    return re.sub(r"\s+", " ", unescape(re.sub(r"<[^>]+>", " ", html))).strip()
+
+
+def _anteprima(html: str, massimo: int = 120) -> str:
+    """Una riga che dice cosa c'e' dentro una sezione chiusa: i suoi
+    sottotitoli, o in mancanza l'inizio del primo paragrafo."""
+    titoli = [_testo(t) for t in re.findall(r"<h3[^>]*>(.*?)</h3>", html, re.S | re.I)]
+    titoli = [t for t in titoli if t]
+    testo = " · ".join(titoli[:3]) if titoli else ""
+    for tag in ("p", "li"):
+        if testo:
+            break
+        m = re.search(rf"<{tag}[^>]*>(.*?)</{tag}>", html, re.S | re.I)
+        testo = _testo(m.group(1)) if m else ""
+    return testo if len(testo) <= massimo else testo[:massimo - 1].rstrip() + "…"
+
+
+def struttura_sezioni(body_html: str) -> dict:
+    """Divide il corpo del briefing nelle sue sezioni `## N. titolo`.
+
+    Regole di lettura (scelte da Vale il 30 novembre 2026):
+      - "In breve" e la sezione 3 con le sue sottosezioni (3a, 3b, 3c...,
+        le occasioni) restano aperte e NON si possono chiudere;
+      - tutte le altre (1-2, 4-9, long read, titoli senza numero) sono
+        comprimibili e partono chiuse.
+    La sezione 1 riceve anche la striscia dei mercati e la griglia del
+    portafoglio, che prima stavano sopra tutto il resto.
+
+    Il titolo resta un <h2> anche dentro il <summary>: lo storico delle
+    proposte (`_sezione_dopo_titolo`) legge i briefing passati dai titoli.
+    """
+    body_html = (body_html.replace("<table>", '<div class="tbl"><table>')
+                 .replace("</table>", "</table></div>"))
+    trovati = list(_H2.finditer(body_html))
+    preambolo = body_html[:trovati[0].start()] if trovati else body_html
+    # Il titolo "# Proxima Daily — Buongiorno X" e la riga data · utente ·
+    # modalita' ripetono la testata.
+    preambolo = re.sub(r"<h1[^>]*>.*?</h1>", "", preambolo, count=1, flags=re.S | re.I)
+    preambolo = re.sub(r"^\s*<p>\s*<strong>[^<]*·[^<]*</strong>\s*</p>", "",
+                       preambolo, count=1, flags=re.S)
+    sezioni = []
+    for i, m in enumerate(trovati):
+        fine = trovati[i + 1].start() if i + 1 < len(trovati) else len(body_html)
+        # il `---` che chiude una sezione nel markdown: la card fa gia' da confine
+        contenuto = re.sub(r"(\s*<hr\s*/?>\s*)+$", "", body_html[m.end():fine])
+        titolo = _testo(m.group(1))
+        num = _NUMERO_SEZIONE.match(titolo)
+        numero = (num.group(1) + num.group(2)) if num else ""
+        titolo_pulito = titolo[num.end():] if num else titolo
+        if titolo.lower().startswith("in breve"):
+            tipo = "breve"
+        elif num and num.group(1) == "3":
+            tipo = "fissa"
+        else:
+            tipo = "comprimibile"
+        sezioni.append({
+            "id": f"sez-{numero or i}",
+            "numero": numero,
+            "titolo": titolo_pulito or titolo,
+            "tipo": tipo,
+            "mercati": bool(num and numero == "1"),
+            "anteprima": _anteprima(contenuto) if tipo == "comprimibile" else "",
+            "html": contenuto,
+        })
+    return {"preambolo": preambolo.strip(), "sezioni": sezioni,
+            "mercati_in_sezione": any(s["mercati"] for s in sezioni)}
+
+
 def render_html(markdown_briefing: str, user: str, mode: str,
                 market_data: dict | None = None,
                 user_data: dict | None = None) -> Path:
@@ -1458,10 +1556,13 @@ def render_html(markdown_briefing: str, user: str, mode: str,
         extensions=["tables", "fenced_code", "nl2br", "sane_lists"],
     )
     template = Template(TEMPLATE_PATH.read_text())
+    struttura = struttura_sezioni(body_html)
     html = template.render(
         title=f"Proxima Daily — {user.title()}",
         date=_format_date_it(datetime.now()),
         user=user, mode=mode, body=body_html,
+        preambolo=struttura["preambolo"], sezioni=struttura["sezioni"],
+        mercati_in_sezione=struttura["mercati_in_sezione"],
         generated_at=datetime.now().strftime("%Y-%m-%d %H:%M"),
         market=market_data or {},
         portfolio=user_data or {},

@@ -62,15 +62,30 @@ def _clamp(x: float, lo: float, hi: float) -> float:
     return max(lo, min(hi, x))
 
 
-def _upside_pct(c: dict) -> Optional[float]:
+def upside_pct(c: dict) -> Optional[float]:
+    """Upside sul valore intrinseco in PUNTI PERCENTUALI (+25.0 = +25%).
+
+    Attenzione all'unita': lo screener salva `upside_at_current_pct` come
+    FRAZIONE (0.25), nonostante il nome. Fino al 30 novembre 2026 radar e
+    Moat Watch la leggevano come percentuale: nel briefing un -30% usciva
+    come "-0,3%", il tetto UPSIDE_MAX_CREDIBILE non scattava mai e nel
+    punteggio del radar l'upside non contava quasi nulla. Un solo punto di
+    lettura, usato da radar, Moat Watch e segnali d'occasione.
+    """
     val = c.get("mvf_valuation") or {}
     up = val.get("upside_at_current_pct")
     if up is not None:
-        return float(up)
+        try:
+            return float(up) * 100.0
+        except (TypeError, ValueError):
+            return None
     fv, px = c.get("intrinsic_value"), c.get("price")
     if fv and px and px > 0:
         return (fv / px - 1) * 100
     return None
+
+
+_upside_pct = upside_pct
 
 
 # Sopra questa soglia un upside sul valore intrinseco e' quasi sempre un
