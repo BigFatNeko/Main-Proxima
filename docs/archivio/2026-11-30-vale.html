@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Proxima Daily — Vale</title>
+  <style>
+    :root {
+      --bg:       #f5f4f0;
+      --bg-card:  #ffffff;
+      --bg-2:     #eeece6;
+      --text:     #1a1a18;
+      --text-2:   #555550;
+      --text-3:   #96948e;
+      --border:   #d6d4cc;
+      --border-s: #e8e6de;
+      --link:     #1a5ba8;
+      --up-bg:    #e6f3e8;
+      --up:       #1a7a3e;
+      --dn-bg:    #fce8e7;
+      --dn:       #b02020;
+      --warn-bg:  #fdf3d8;
+      --warn:     #8a6400;
+      --pill-r:   #fce8e7;
+      --pill-r-t: #b02020;
+      --pill-g:   #e6f3e8;
+      --pill-g-t: #1a7a3e;
+      --pill-y:   #fdf3d8;
+      --pill-y-t: #8a6400;
+      --pill-b:   #e3edf8;
+      --pill-b-t: #1a5ba8;
+      --serif: "Source Serif Pro","Crimson Pro",Georgia,serif;
+      --sans:  -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+      --mono:  ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+    }
+    /* dark mode intentionally disabled — briefing is always light/newspaper style */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+    .paper {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 1.5rem 1.5rem 4rem;
+    }
+
+    /* ── MASTHEAD ── */
+    .masthead {
+      text-align: center;
+      border-top: 3px solid var(--text);
+      border-bottom: 1px solid var(--border);
+      padding: 1.2rem 0 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+    .masthead h1 {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      line-height: 1;
+      margin-bottom: 5px;
+    }
+    .masthead .sub {
+      font-size: 10.5px;
+      color: var(--text-3);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+    }
+
+    /* ── MARKET STRIP ── */
+    .market-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
+    }
+    .mchip {
+      flex: 1 1 90px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-s);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+      min-width: 80px;
+    }
+    .mchip.up  { background: var(--up-bg);  border-color: rgba(26,122,62,.25); }
+    .mchip.dn  { background: var(--dn-bg);  border-color: rgba(176,32,32,.25); }
+    .mchip-lbl { font-size: 10.5px; text-transform: uppercase; letter-spacing: .8px; color: var(--text-2); margin-bottom: 2px; font-weight: 600; }
+    .mchip-val { font-size: 15px; font-weight: 700; }
+    .mchip-chg { font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+    .mchip.up  .mchip-chg { color: var(--up); }
+    .mchip.dn  .mchip-chg { color: var(--dn); }
+    .mchip     .mchip-chg { color: var(--text-3); }
+
+    /* ── PORTFOLIO GRID ── */
+    .port-section { margin-bottom: 1.4rem; }
+    .section-label {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--text-3);
+      margin-bottom: 6px;
+    }
+    .port-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 8px;
+    }
+    .pcard {
+      background: var(--bg-card);
+      border: 1px solid var(--border-s);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .pcard.cash-card { border-style: dashed; }
+    .pcard-ticker { font-size: 13px; font-weight: 700; letter-spacing: .3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
+    .pcard-meta  { font-size: 11px; color: var(--text-2); margin-top: 2px; }
+    .pcard-price { font-size: 14px; font-weight: 700; margin-top: 6px; color: var(--text); }
+    .pcard-mval  { font-size: 11.5px; color: var(--text-2); margin-top: 1px; }
+    .pcard-nodata { font-size: 11px; color: var(--text-3); margin-top: 6px; }
+    .pcard-pnl   { font-size: 11.5px; font-weight: 600; margin-top: 3px; }
+    .pnl-up      { color: #1a7f4b; }
+    .pnl-down    { color: #b3261e; }
+    .pcard-peso  { font-size: 10.5px; color: var(--text-3); margin-top: 1px; }
+    .pcard-evento{ font-size: 10px; margin-top: 3px; padding: 1px 5px; border-radius: 3px;
+                   display: inline-block; background: #fff3cd; color: #7a5c00; font-weight: 600; }
+    @media (prefers-color-scheme: dark) {
+      .pcard-evento { background: #4a3c00; color: #ffd966; }
+    }
+    @media (prefers-color-scheme: dark) {
+      .pnl-up   { color: #4ade80; }
+      .pnl-down { color: #f87171; }
+    }
+
+    /* ── ARTICLE ── */
+    article h2 {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 700;
+      margin: 2rem 0 .7rem;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border);
+    }
+    article h2:first-of-type { margin-top: .3rem; }
+    article h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 1.3rem 0 .4rem;
+      line-height: 1.35;
+    }
+    article p { margin: 0 0 .75rem; font-size: 14.5px; line-height: 1.65; }
+    article a { color: var(--link); text-decoration: none; }
+    article a:hover { text-decoration: underline; }
+    article ul, article ol { margin: .4rem 0 .9rem; padding-left: 1.5rem; }
+    article li { margin: .25rem 0; font-size: 14.5px; line-height: 1.6; }
+
+    /* Blockquote — "Perché ti riguarda" box */
+    article blockquote {
+      margin: .7rem 0 1.1rem;
+      padding: .7rem 1rem;
+      background: var(--bg-2);
+      border-left: 3px solid var(--border);
+      border-radius: 0 8px 8px 0;
+      font-size: 13.5px;
+      color: var(--text-2);
+    }
+    article blockquote strong { color: var(--text); }
+    article blockquote p { margin: .2rem 0; font-size: 13.5px; }
+    article blockquote ul { margin: .3rem 0 0; padding-left: 1.1rem; }
+    article blockquote li { font-size: 13px; margin: .15rem 0; }
+
+    /* Tables — use proper HTML tables, NOT code blocks */
+    article table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: .8rem 0 1.2rem;
+      font-size: 13px;
+      border: 1px solid var(--border-s);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    article table th {
+      background: var(--bg-2);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--text-2);
+      font-weight: 600;
+      padding: 7px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    article table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border-s);
+      line-height: 1.45;
+    }
+    article table tr:last-child td { border-bottom: none; }
+    article table tr:hover td { background: var(--bg-2); }
+
+    /* Code */
+    article code {
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--bg-2);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--text-2);
+    }
+    article pre {
+      background: var(--bg-2);
+      padding: .8rem 1rem;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-size: 12px;
+      margin: .5rem 0 1rem;
+    }
+    article hr {
+      border: none;
+      border-top: 1px solid var(--border-s);
+      margin: 1.8rem 0;
+    }
+    article strong { font-weight: 600; }
+    article em { font-style: italic; color: var(--text-2); }
+
+    /* Pill semantici nel testo: 🔴🟡🟢🔵 */
+    .pill {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 20px;
+      vertical-align: middle;
+    }
+    .pill-r { background: var(--pill-r); color: var(--pill-r-t); }
+    .pill-g { background: var(--pill-g); color: var(--pill-g-t); }
+    .pill-y { background: var(--pill-y); color: var(--pill-y-t); }
+    .pill-b { background: var(--pill-b); color: var(--pill-b-t); }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 10.5px;
+      color: var(--text-3);
+      margin-top: 2.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border-s);
+      font-style: italic;
+    }
+
+    /* Print */
+    @media print {
+      body, .paper { background: #fff; color: #000; }
+      .market-strip, .port-section { display: none; }
+      .paper { max-width: 100%; padding: 0; }
+      a::after { content: " [" attr(href) "]"; font-size: 9pt; color: #555; }
+    }
+
+    /* Mobile */
+    @media (max-width: 560px) {
+      .paper { padding: 1rem .9rem 3rem; }
+      .masthead h1 { font-size: 28px; }
+      .port-grid { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); }
+      article table { font-size: 12px; }
+      article table th, article table td { padding: 5px 7px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="paper">
+
+    <!-- ── MASTHEAD ── -->
+    <div class="masthead">
+      <h1>Proxima Daily</h1>
+      <div class="sub">Lunedì 30 Novembre 2026 &middot; Vale &middot; lunedì</div>
+    </div>
+
+    <!-- ── MARKET STRIP ── -->
+    
+    <div class="market-strip">
+      
+        
+        
+      <div class="mchip up">
+        <div class="mchip-lbl">S&P 500</div>
+        
+        <div class="mchip-val">7297.49</div>
+        
+        
+        <div class="mchip-chg">+1.60%</div>
+        
+      </div>
+      
+        
+        
+      <div class="mchip up">
+        <div class="mchip-lbl">FTSE MIB</div>
+        
+        <div class="mchip-val">49276.00</div>
+        
+        
+        <div class="mchip-chg">+1.89%</div>
+        
+      </div>
+      
+        
+        
+      <div class="mchip up">
+        <div class="mchip-lbl">Nikkei</div>
+        
+        <div class="mchip-val">58711.11</div>
+        
+        
+        <div class="mchip-chg">+2.11%</div>
+        
+      </div>
+      
+        
+        
+      <div class="mchip dn">
+        <div class="mchip-lbl">Brent</div>
+        
+        <div class="mchip-val">90.84</div>
+        
+        
+        <div class="mchip-chg">-4.82%</div>
+        
+      </div>
+      
+        
+        
+      <div class="mchip dn">
+        <div class="mchip-lbl">EUR/USD</div>
+        
+        <div class="mchip-val">1.09</div>
+        
+        
+        <div class="mchip-chg">-0.27%</div>
+        
+      </div>
+      
+        
+        
+      <div class="mchip up">
+        <div class="mchip-lbl">10Y UST</div>
+        
+        <div class="mchip-val">4.94</div>
+        
+        
+        <div class="mchip-chg">+1.82%</div>
+        
+      </div>
+      
+    </div>
+    
+
+    <!-- ── PORTFOLIO GRID ── -->
+    
+    
+    
+    <div class="port-section">
+      <div class="section-label">Portafoglio · 14 posizioni · Cash 482 EUR</div>
+      <div class="port-grid">
+        
+        <div class="pcard">
+          <div class="pcard-ticker">CS</div>
+          <div class="pcard-meta">20 az. · EUR</div>
+          
+          <div class="pcard-price">45.86</div>
+          <div class="pcard-mval">≈ 917 EUR</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +17.2% · +135
+          </div>
+          
+          
+          <div class="pcard-peso">11.4% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">WKL</div>
+          <div class="pcard-meta">10 az. · EUR</div>
+          
+          <div class="pcard-price">88.66</div>
+          <div class="pcard-mval">≈ 887 EUR</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +48.9% · +291
+          </div>
+          
+          
+          <div class="pcard-peso">11.0% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">REN</div>
+          <div class="pcard-meta">17 az. · EUR</div>
+          
+          <div class="pcard-price">37.08</div>
+          <div class="pcard-mval">≈ 630 EUR</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +24.3% · +123
+          </div>
+          
+          
+          <div class="pcard-peso">7.8% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">ACN</div>
+          <div class="pcard-meta">4 az. · EUR</div>
+          
+          <div class="pcard-price">221.30</div>
+          <div class="pcard-mval">≈ 885 EUR</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +85.8% · +409
+          </div>
+          
+          
+          <div class="pcard-peso">11.0% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">IMAE</div>
+          <div class="pcard-meta">5 az. · EUR</div>
+          
+          <div class="pcard-price">105.10</div>
+          <div class="pcard-mval">≈ 526 EUR</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +7.3% · +36
+          </div>
+          
+          
+          <div class="pcard-peso">6.5% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">MO</div>
+          <div class="pcard-meta">2 az. · USD</div>
+          
+          <div class="pcard-price">76.89</div>
+          <div class="pcard-mval">≈ 154 USD</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +31.8% · +37
+          </div>
+          
+          
+          <div class="pcard-peso">1.8% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">IJPA</div>
+          <div class="pcard-meta">7 az. · EUR</div>
+          
+          <div class="pcard-price">70.34</div>
+          <div class="pcard-mval">≈ 492 EUR</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +8.9% · +40
+          </div>
+          
+          
+          <div class="pcard-peso">6.1% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">CMCSA</div>
+          <div class="pcard-meta">22 az. · USD</div>
+          
+          <div class="pcard-price">26.08</div>
+          <div class="pcard-mval">≈ 574 USD</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +14.0% · +71
+          </div>
+          
+          
+          <div class="pcard-peso">6.5% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">MITT</div>
+          <div class="pcard-meta">93 az. · USD</div>
+          
+          <div class="pcard-price">4.30</div>
+          <div class="pcard-mval">≈ 400 USD</div>
+          
+          <div class="pcard-pnl pnl-down">
+            -33.9% · -206
+          </div>
+          
+          
+          <div class="pcard-peso">4.6% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">SAN</div>
+          <div class="pcard-meta">7 az. · EUR</div>
+          
+          <div class="pcard-price">97.65</div>
+          <div class="pcard-mval">≈ 684 EUR</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +29.6% · +156
+          </div>
+          
+          
+          <div class="pcard-peso">8.5% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">NKLR</div>
+          <div class="pcard-meta">3 az. · USD</div>
+          
+          <div class="pcard-price">1.98</div>
+          <div class="pcard-mval">≈ 6 USD</div>
+          
+          <div class="pcard-pnl pnl-down">
+            -77.6% · -21
+          </div>
+          
+          
+          <div class="pcard-peso">0.1% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">STLAP</div>
+          <div class="pcard-meta">167 az. · EUR</div>
+          
+          <div class="pcard-price">3.58</div>
+          <div class="pcard-mval">≈ 598 EUR</div>
+          
+          <div class="pcard-pnl pnl-down">
+            -34.4% · -314
+          </div>
+          
+          
+          <div class="pcard-peso">7.4% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">DTE</div>
+          <div class="pcard-meta">16 az. · EUR</div>
+          
+          <div class="pcard-price">27.32</div>
+          <div class="pcard-mval">≈ 437 EUR</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +6.1% · +25
+          </div>
+          
+          
+          <div class="pcard-peso">5.4% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        <div class="pcard">
+          <div class="pcard-ticker">CARM</div>
+          <div class="pcard-meta">30 az. · EUR</div>
+          
+          <div class="pcard-price">15.70</div>
+          <div class="pcard-mval">≈ 471 EUR</div>
+          
+          <div class="pcard-pnl pnl-up">
+            +5.7% · +25
+          </div>
+          
+          
+          <div class="pcard-peso">5.9% del totale</div>
+          
+          
+          
+          
+          
+          
+        </div>
+        
+        
+        <div class="pcard cash-card">
+          <div class="pcard-ticker">CASH</div>
+          <div class="pcard-meta">liquidità</div>
+          <div class="pcard-price">482</div>
+          <div class="pcard-mval">EUR</div>
+        </div>
+        
+      </div>
+    </div>
+    
+
+    <!-- ── ARTICLE (markdown → HTML) ── -->
+    <article>
+      <h1>Proxima Daily — Buongiorno Vale</h1>
+<p><strong>2026-11-30 · Vale · Lunedì</strong></p>
+<h2>In breve</h2>
+<ol>
+<li>Settimana migliore da tre anni per l'azionario globale — S&amp;P 500 +6,7% in cinque sedute, Nikkei +2,1%, MIB +1,9% venerdì; i futures Nasdaq salgono ancora stanotte</li>
+<li>SAN.PA a 97,65€: a 2,35€ dal trigger di alleggerimento a 100€ — questa potrebbe essere la settimana giusta</li>
+<li>Proposta aperta da cinque giorni: vendere 7 WKL e 1 ACN per ricostituire overlay reserve (600€) + riserva trading; WKL a 88,66€ è il prezzo migliore da quando l'ho proposto</li>
+</ol>
+<hr />
+<h2>1. Mercati &amp; Portfolio Vale</h2>
+<h3>Strip mercato (chiusura venerdì + futures lunedì mattina)</h3>
+<table>
+<thead>
+<tr>
+<th>Indice</th>
+<th>Valore</th>
+<th>Var. settimana</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S&amp;P 500</td>
+<td>7.297</td>
+<td>+1,6% ven (+6,7% sett.)</td>
+<td>Futures Nasdaq in lieve rialzo stanotte</td>
+</tr>
+<tr>
+<td>FTSE MIB</td>
+<td>49.276</td>
+<td>+1,9% ven</td>
+<td>Banche e difesa trainano il rimbalzo</td>
+</tr>
+<tr>
+<td>Nikkei</td>
+<td>58.711</td>
+<td>+2,1%</td>
+<td>BoJ segnala inflazione core &gt;3% nel 2027</td>
+</tr>
+<tr>
+<td>Brent</td>
+<td>90,84 $</td>
+<td>-4,8%</td>
+<td>OPEC+ quote invariate, rischio surplus 2027</td>
+</tr>
+<tr>
+<td>EUR/USD</td>
+<td>1,090</td>
+<td>-0,3%</td>
+<td>Dollaro stabile, lieve rafforzamento</td>
+</tr>
+<tr>
+<td>10Y UST</td>
+<td>4,94%</td>
+<td>+1,8%</td>
+<td>Resta sotto la soglia psicologica del 5%</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>SETTIMANA DEL 1-5 DICEMBRE</strong><br />
+<strong>Macro</strong>: ISM Manufacturing (lun 1/12), JOLTS (mar 2/12), ADP Employment (mer 3/12), ISM Services (mer 3/12), NFP + tasso disoccupazione (ven 5/12). Settimana densa: il mercato del lavoro USA è il catalizzatore principale per la Fed.<br />
+<strong>Earnings</strong>: nessuna delle tue posizioni riporta questa settimana. Accenture (ACN) il 17 dicembre — fra 17 giorni.<br />
+<strong>Ex-dividend</strong>: nessuno stacco nelle tue posizioni questa settimana. Prossimo: CMCSA il 6 gennaio.<br />
+<strong>Livelli da monitorare</strong>: S&amp;P 500 resistenza a 7.400, supporto 7.100. FTSE MIB: sopra 50.000 è breakout, supporto 48.500. VIX a 23,8: sotto 20 sarebbe segnale di stabilizzazione vera.</p>
+</blockquote>
+<hr />
+<h3>Le tue posizioni — verdetti</h3>
+<p><strong>CS.PA — AXA · 20 az. · +17,2% (+134,60€) · peso 11,4%</strong><br />
+Hold. [nessuna fretta]<br />
+Il settore assicurativo europeo continua a beneficiare della rotazione fuori dal tech e dei tassi elevati. A 45,86€ il prezzo non è né a sconto né surriscaldato. L'angolo diverso da coprire: il Brent in calo del 5% in settimana riduce i sinistri auto (meno km percorsi con benzina alta = meno incidenti? No, è il contrario: benzina più bassa = più guida), ma soprattutto riduce i costi dei sinistri property legati all'energia. Per AXA è marginalmente positivo. Trigger invariato: sotto 40€ → accumula 5 azioni; sopra 50€ → alleggerisci 5.</p>
+<p><strong>WKL.AS — Wolters Kluwer · 10 az. · +48,9% (+291,10€) · peso 11,0%</strong><br />
+Alleggerisci a 3 azioni (vendi 7). [questa settimana]<br />
+Il prezzo è salito ogni giorno dalla prima proposta il 25 novembre: 86,54€ → 88,20€ → 88,66€. A 88,66€ il ricavato lordo delle 7 azioni è ~621€. La concentrazione resta il motivo: peso 11% su un portafoglio da 8.000€, e insieme a REN il blocco informazione professionale pesa il 18,8%. Il +49% incorpora già molto upside. Nessun fatto nuovo che cambi il verdetto, ma nessun motivo di rinviare: il prezzo è nel punto più favorevole da quando è stata aperta la proposta.</p>
+<blockquote>
+<p><strong>COSA SAPERE</strong><br />
+Azione: vendi 7 WKL.AS a mercato (sopra 85€)<br />
+Importo stimato: ~621€<br />
+Destinazione: overlay reserve (600€) + eccedenza in riserva trading<br />
+Rischio: il prezzo potrebbe salire ancora, ma il motivo è la concentrazione, non il timing</p>
+</blockquote>
+<p><strong>REN.AS — RELX · 17 az. · +24,3% (+123,08€) · peso 7,8%</strong><br />
+Hold. [nessuna fretta]<br />
+Dopo la vendita delle 7 WKL il peso combinato informazione professionale scende da 18,8% a ~11,5% — concentrazione accettabile. RELX è la metà più difensiva del duo: ricavi ricorrenti, contratti pluriennali, bassa dipendenza dal ciclo AI. Earnings l'11 febbraio (73 giorni). Un angolo non coperto: il rafforzamento del dollaro (+2% sul mese) è leggermente positivo per RELX, che genera circa il 60% dei ricavi in Nord America e quota in euro ad Amsterdam. Trigger: sopra 38€ dopo vendita WKL → vendi 5 azioni; sotto 31€ → rivedi la tesi.</p>
+<p><strong>ACN.VI — Accenture · 4 az. · +85,8% (+408,76€) · peso 11,0%</strong><br />
+Alleggerisci 1 azione (vendi a mercato sopra 215€). [questa settimana]<br />
+Earnings il 17 dicembre (17 giorni). <strong>A differenza della vendita WKL, qui si vende prima degli earnings</strong>: il motivo è ridurre la concentrazione (11% del portafoglio con una sola posizione, la più pesante dopo AXA e WKL) e portare a casa un +86% su almeno un'azione. Se i risultati del 17/12 fossero brillanti, le 3 azioni restanti ne beneficiano. Se deludessero, hai ridotto l'esposizione. Ricavato stimato: ~221€. Combinato con la vendita WKL: ~842€ → overlay reserve ricostituita (600€) + riserva trading (~242€).</p>
+<blockquote>
+<p><strong>COSA SAPERE</strong><br />
+Azione: vendi 1 ACN.VI a mercato (sopra 215€)<br />
+Importo stimato: ~221€<br />
+Data earnings: 17 dicembre (17 giorni) — si vende prima per ridurre concentrazione, non per scommettere sull'esito<br />
+Rischio: se i risultati battono le attese, perdi l'upside su 1 azione</p>
+</blockquote>
+<p><strong>IMAE.AS — ETF EMU · 5 az. · +7,3% (+35,95€) · peso 6,5%</strong><br />
+Hold. [nessuna fretta]<br />
+Eurozona ancora debole: EuroStoxx -2,9% nel mese, Germania -3,1%. Ma il MIB ha rimbalzato bene venerdì, trainato da banche e difesa. L'ETF media la debolezza tedesca con la resilienza dei periferici. A 105,10€ è sopra il trigger d'accumulo. Le elezioni spagnole di ieri — con la probabile sconfitta di Sánchez — aggiungono incertezza politica ma un potenziale spostamento pro-business nella terza economia dell'Eurozona. Trigger: sotto 97€ → accumula 1 azione (~97€); sopra 115€ → prendi profitto su 2.</p>
+<p><strong>MO — Altria · 2 az. · +31,8% (+33,97€ netti in EUR) · peso 1,8%</strong><br />
+Hold. [nessuna fretta]<br />
+Il +31,8% è territorio dove il prezzo incorpora buona parte della tesi income, ma con 2 azioni il peso è irrilevante: non vale la pena vendere né urgente accumulare. Consumer staples USA sono leader settoriale del mese — MO ne beneficia. Earnings il 28 gennaio (59 giorni). Un aspetto non coperto: il dividendo annuale è circa $4,08/azione lordo, cioè ~$8,16 lordi per le 2 azioni (~5,50€ netti in Italia con la doppia ritenuta US+IT). Somma irrilevante per il portafoglio, ma conferma che il valore di MO qui è la tesi, non il cash flow attuale. Trigger: sotto $65 → accumula 2 azioni col prossimo PAC (~$130, ~119€); sopra $85 → valuta se prendere profitto.</p>
+<p><strong>IJPA.AS — ETF Giappone · 7 az. · +8,9% (+40,11€) · peso 6,1%</strong><br />
+Hold. [monitoraggio]<br />
+La BoJ questa notte ha segnalato che l'inflazione core mensile potrebbe superare il 3% nel 2027 — il livello più alto dal novembre 2025. Se confermato, implica ulteriori rialzi dei tassi. Il Nikkei ha rimbalzato del 2,1% venerdì, ma la produzione industriale è scesa inaspettatamente. L'ETF cattura entrambe le dinamiche. L'angolo valutario: se la BoJ alza i tassi, lo yen si rafforza, e l'ETF (denominato in EUR) ne beneficia. Trigger: sotto 60€ → accumula 1 azione (~60€); sopra 78€ → prendi profitto su 2.</p>
+<p><strong>CMCSA — Comcast · 22 az. · +14,0% (+64,73€ netti in EUR) · peso 6,5%</strong><br />
+Hold. [nessuna fretta]<br />
+Stacco dividendo il 6 gennaio (37 giorni), pagamento il 27 gennaio, earnings il 28 gennaio. Tre eventi ravvicinati: non ha senso muovere prima. Media/cable è fuori dal mirino del sell-off AI — Comcast è un beneficiario della rotazione verso l'economia reale (broadband, parchi tematici). Il dividendo trimestrale è $0,33/azione → $7,26 lordi per 22 azioni → circa 3,88€ netti in Italia dopo la doppia ritenuta. Trigger invariato: sotto $20 → overlay 150€; sopra $30 → alleggerisci 5.</p>
+<p><strong>MITT — AG Mortgage Investment Trust · 93 az. · -33,9% (-188,39€ netti in EUR) · peso 4,6%</strong><br />
+Hold forzato fino agli earnings. [monitoraggio]<br />
+La tesi regge ancora? Il 10Y UST a 4,94% è alto ma sotto il 5%. Se superasse il 5% — livello che renderebbe il portafoglio ipotecario di MITT ancora più sotto pressione — la tesi di tenere va rivista e alleggerire diventa l'opzione concreta. MITT è un mREIT: il suo reddito dipende dallo spread tra tassi a breve (costo del funding) e tassi a lungo (rendimento dei mutui). Con la curva dei rendimenti a +78 bps (10Y-2Y), lo spread è positivo ma insufficiente a compensare il deprezzamento del portafoglio mutui se i tassi salgono ancora. Earnings il 16 febbraio (78 giorni). La mediazione eseguita a ottobre (da 66 a 93 azioni) non ha funzionato: il prezzo ha continuato a scendere. Con $4,30 e un costo medio di $6,51, servirerebbe un rimbalzo del 51% per il pareggio. Non mediare ulteriormente: il peso è già 4,6% e la liquidità non lo permette. Trigger: 10Y UST sopra 5% → alleggerisci 30 azioni (~$129, ~118€ incassati); sotto: tiene.</p>
+<p><strong>SAN.PA — Sanofi · 7 az. · +29,6% (+156,03€) · peso 8,5%</strong><br />
+Hold, con trigger alleggerimento vicino. [questa settimana]<br />
+A 97,65€ è a 2,35€ dal livello dei 100€ dove alleggerire 2 azioni. Con il MIB in rimbalzo e il pharma che beneficia del flight to quality, 100€ potrebbe essere toccato questa settimana. Earnings il 28 gennaio (59 giorni). Se il prezzo raggiunge 100€, le 2 azioni incassano ~200€: destinazione riserva trading. Se non lo raggiunge, nessuna urgenza — il trigger resta lì. Trigger: sopra 100€ → alleggerisci 2 azioni (~200€ incassati); sotto 85€ → la tesi rimane intatta ma il trigger di accumulo si accende.</p>
+<p><strong>NKLR — Terra Innovatum · 3 az. · -77,6% (-18,89€ netti in EUR) · peso 0,1%</strong><br />
+In osservazione a lungo termine. [monitoraggio]<br />
+Posizione speculativa da $27 di controvalore. Nessuna news rilevante nel weekend. Il settore nucleare resta nel radar lungo termine, ma a $1,98 la posizione è irrilevante per il portafoglio.</p>
+<p><strong>STLAP.PA — Stellantis · 167 az. · -34,4% (-313,96€) · peso 7,4%</strong><br />
+Hold forzato fino agli earnings. [monitoraggio]<br />
+A 3,58€ la posizione è la più pesante in perdita assoluta del portafoglio (-314€). La mediazione di settembre (da 67 a 167 azioni a un costo medio di 5,46€) non ha funzionato: il prezzo è sceso ulteriormente. L'angolo da approfondire oggi: il Brent a -21% sul mese è teoricamente positivo per l'automotive (costo del carburante più basso = più vendite di ICE), ma Stellantis soffre di problemi strutturali (margini compressi, mix prodotto, transizione EV) che trascendono il prezzo del petrolio. Earnings il 28 gennaio (59 giorni): i risultati Q4 sono il vero test. Non mediare: il peso è già 7,4% e il costo base è troppo lontano. Trigger: se gli earnings del 28/01 mostrano margini industriali sotto il 3%, la tesi è rotta e va chiusa; se sopra il 5%, mediare 50 azioni a ~3,50€ diventa ragionevole (~175€ dall'overlay).</p>
+<p><strong>DTE.DE — Deutsche Telekom · 16 az. · +6,1% (+24,96€) · peso 5,4%</strong><br />
+Hold. [nessuna fretta]<br />
+Le telecom europee continuano a fare il loro lavoro: ricavi ricorrenti, beta basso, dividendo stabile (~3,5% lordo → ~2,6% netto Italia con ritenuta tedesca al 26,4%). La controllata T-Mobile US è isolata dal sell-off semiconduttori. Un angolo non coperto: Jensen Huang è atteso al Congresso USA la prossima settimana — le sue dichiarazioni sull'infrastruttura AI sono rilevanti per T-Mobile US che investe in edge computing sulle reti 5G. Se emergesse un deal, DTE ne beneficerebbe indirettamente. Trigger: sotto 24€ → accumula 4 azioni (~96€); sopra 30€ → tieni.</p>
+<p><strong>CARM.PA — Carmila · 30 az. · +5,7% (+25,20€) · peso 5,9%</strong><br />
+Hold. [nessuna fretta]<br />
+Il REIT retail francese beneficia della rotazione verso il real estate (US_RealEstate fra i leader settoriali del mese). A 15,70€ la posizione è giovane (un mese) e ancora in rodaggio. Il rendimento cedolare stimato è intorno al 6% lordo → ~4,4% netto Italia (nessuna ritenuta estera, solo il 26% italiano). Aspetto da coprire: i dati del Black Friday francese — se le vendite retail sono state buone (come negli USA dove le stime sono in rialzo), il footfall dei centri commerciali Carmila dovrebbe reggere. Earnings l'11 febbraio (73 giorni). Trigger: sotto 13€ → overlay 150€ (mediazione primo scaglione); sopra 17€ → valuta se prendere profitto su 10 azioni.</p>
+<hr />
+<h3>Mercato in generale</h3>
+<h3>Il rimbalzo più forte da tre anni: S&amp;P 500 +6,7% in una settimana</h3>
+<p>L'indice americano ha chiuso la settimana migliore dal 2023, trainato dal ritorno del trade AI dopo il crollo delle settimane precedenti. I futures Nasdaq salgono ancora stanotte, spinti dall'ottimismo sulla ripresa del settore e dalla preparazione della Corea del Sud di un fondo di stabilizzazione da $15 miliardi. Il VIX è sceso da 38 a 24: il panico sta rientrando, ma non è ancora in zona serena (sotto 18).</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- Il rimbalzo beneficia le posizioni growth (ACN, WKL) che hai in portafoglio — il momento di alleggerire è ora, con i prezzi alti, non dopo<br />
+- Il VIX in discesa suggerisce che la volatilità estrema sta passando, ma sotto 20 sarebbe il vero segnale di normalizzazione<br />
+- Le tue posizioni difensive (CS, SAN, DTE, CARM) hanno tenuto durante il panico e ora non sono penalizzate dal rimbalzo: il bilanciamento del portafoglio funziona<br />
+- Il rally potrebbe dare l'ultimo spunto a SAN verso i 100€ — il trigger di alleggerimento è vicino</p>
+</blockquote>
+<h3>OPEC+ conferma quote invariate fino a marzo: petrolio in calo</h3>
+<p>L'OPEC+ non è riuscito a raggiungere un accordo sulle decisioni chiave per il 2027. Le fratture interne (Iran, disaccordi sulle capacità produttive) e la concorrenza crescente degli USA rendono il quadro fragile. Il Brent è a 90,84$, in calo del 21% dal picco di un mese fa. La decisione è rinviata al meeting di giugno 2027 o prima.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- Non hai esposizione diretta al petrolio dopo la vendita di ENI il 27 ottobre — la discesa del Brent non impatta direttamente il portafoglio<br />
+- Per Stellantis è marginalmente positivo (costo carburante più basso), ma non abbastanza per invertire i problemi strutturali<br />
+- L'energia è il fattore di costo più incisivo per il 53% delle imprese italiane (Il Sole): un Brent più basso aiuta i margini delle aziende europee che hai in portafoglio (AXA, Carmila, DTE)<br />
+- Il settore US_Energy è laggard del mese: evita di entrare su oil &amp; gas a questi livelli</p>
+</blockquote>
+<h3>BoJ: inflazione core potrebbe superare il 3% nel 2027</h3>
+<p>La Banca del Giappone ha segnalato che l'inflazione core mensile potrebbe raggiungere il 3% — il massimo dal novembre 2025. La produzione industriale è però scesa inaspettatamente, creando un quadro misto. Il Nikkei ha rimbalzato del 2,1% venerdì.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- Hai IJPA.AS (ETF Giappone, peso 6,1%): tassi più alti significano yen più forte, che è positivo per l'ETF denominato in euro<br />
+- Il Nikkei è il peggior mercato sviluppato del mese (-7,2%): se la BoJ procede con rialzi, la volatilità resta alta<br />
+- La produzione industriale in calo è un segnale debole per le esportazioni giapponesi — il rimbalzo del Nikkei potrebbe non reggere se i dati macro non migliorano</p>
+</blockquote>
+<hr />
+<h3>Suggerimenti per il portafoglio</h3>
+<p>🔴 <strong>Da eseguire</strong> — Vendi 7 WKL.AS (sopra 85€, oggi 88,66€) e 1 ACN.VI (sopra 215€, oggi 221,30€). Ricavato combinato ~842€: 600€ → overlay reserve, ~242€ → riserva trading. I prezzi sono i migliori dalla proposta. Cinque giorni aperti: è il momento.</p>
+<p>🟡 <strong>Da monitorare</strong> — SAN.PA a 97,65€, a 2,35€ dal trigger di alleggerimento (100€). Se questa settimana tocca 100€, vendi 2 azioni (~200€ → riserva trading). Il pharma beneficia del flight to quality: potrebbe succedere.</p>
+<p>🟢 <strong>PAC dicembre</strong> — Con l'overlay ricostituita post-alleggerimenti, il PAC da 300€ può andare su: DTE (4 azioni a ~27€ = ~108€) + CARM (6 azioni a ~16€ = ~96€) + riserva trading (96€). Alternativa: 300€ interamente su IMAE se scende sotto 97€.</p>
+<p>🔵 <strong>Cash management</strong> — Liquidità attuale 481,74€, sotto il target overlay di 600€. Dopo le vendite WKL+ACN: ~1.324€ → overlay 600€, riserva trading 242€, PAC dicembre 300€, residuo ~182€. Per la prima volta da settimane, avresti margine di manovra vero.</p>
+<hr />
+<h2>2. Macro &amp; Geopolitica</h2>
+<h3>La Cina rallenta ancora: PMI manifatturiero in contrazione per il secondo mese</h3>
+<p>L'attività manifatturiera cinese si è contratta per il secondo mese consecutivo a novembre, con domanda interna debole e costi di produzione elevati. Bloomberg definisce il rallentamento come "sempre più radicato". Pechino subisce anche il giro di vite USA sull'accesso ai chip AI, che potrebbe ampliare il divario tecnologico con Washington fino al 2027.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- Non hai esposizione diretta alla Cina dopo la vendita di 601728 (China Telecom) il 2 novembre — l'impatto è indiretto<br />
+- L'eurozona esporta in Cina: una Cina debole pesa sul DAX e sull'ETF EMU (IMAE) — attenzione al trigger sotto 97€<br />
+- Il Brent in calo è in parte un riflesso della domanda cinese debole: mantiene la pressione al ribasso sui prezzi dell'energia<br />
+- Per Stellantis: la Cina è un mercato dove Stellantis è marginale, ma i concorrenti cinesi (BYD) approfittano del rallentamento per esportare aggressivamente in Europa</p>
+</blockquote>
+<h3>Spagna: Sánchez verso la sconfitta, Madrid potrebbe avvicinarsi a Washington</h3>
+<p>Le elezioni anticipate in Spagna potrebbero chiudere gli otto anni di Sánchez. I sondaggi danno in vantaggio il Partido Popular, con un possibile riallineamento verso posizioni più pro-business e più vicine all'amministrazione Trump. L'impatto sui mercati europei è potenzialmente positivo per i titoli spagnoli e le utility regolate.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- Non hai esposizione diretta alla Spagna, ma IMAE (ETF EMU) include titoli spagnoli (~12% dell'indice)<br />
+- Un governo pro-business in Spagna potrebbe alleggerire la regolamentazione energetica: positivo per utility come Naturgy, che compare nel radar Income Lab<br />
+- Per Proxima: un cambio di governo in Spagna potrebbe facilitare l'accesso al mercato iberico per le fintech europee nel medio termine</p>
+</blockquote>
+<h3>Jensen Huang al Congresso USA la prossima settimana: test per il trade AI</h3>
+<p>Il CEO di Nvidia è atteso a Washington. Le sue dichiarazioni sull'infrastruttura AI, sulle restrizioni all'export di chip e sulla roadmap della spesa capex saranno il catalizzatore principale per il settore tech nella settimana. Il Nasdaq è rimbalzato del 6,7% la scorsa settimana proprio sulla ripresa del trade AI.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- Non hai esposizione diretta a Nvidia, ma il trade AI è il driver del rimbalzo che ha portato su ACN e WKL — se Huang delude, il sentiment tech potrebbe invertire<br />
+- ACN (consulenza tech) è un beneficiario diretto della spesa capex AI delle aziende: earnings il 17 dicembre, le parole di Huang questa settimana settano il tono<br />
+- Da segnalare ad Alex: lui ha NVDA indirettamente via VUAA e il tema è direttamente rilevante per il suo portafoglio</p>
+</blockquote>
+<hr />
+<h2>3. Occasioni MVF v4.5.1 — tutti i settori, colli di bottiglia e filiere strategiche</h2>
+<h3>Semiconduttori — il collo di bottiglia che muove tutto, ma a prezzi che non invitano</h3>
+<p>Le esportazioni di semiconduttori hanno superato per la prima volta quelle di petrolio e gas nel 2026. La restrizione USA sui chip AI verso la Cina amplia il divario tecnologico. Jensen Huang al Congresso questa settimana è il catalizzatore. Il problema: i titoli di punta sono carissimi.</p>
+<p><strong>Candidati screener (Tier 1 MVF):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Voto /1000</th>
+<th>V. intrinseco</th>
+<th>V. relativo (PE)</th>
+<th>Dividendo</th>
+<th>Prezzo ideale (MoS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FTNT</td>
+<td>Fortinet</td>
+<td>881/1000</td>
+<td>$97,59</td>
+<td>35,8x</td>
+<td>Nessuno</td>
+<td>$68,31 (30%)</td>
+</tr>
+<tr>
+<td>ANET</td>
+<td>Arista Networks</td>
+<td>875/1000</td>
+<td>$77,98</td>
+<td>38,9x</td>
+<td>Nessuno</td>
+<td>$50,69 (35%)</td>
+</tr>
+</tbody>
+</table>
+<p>Entrambi sono Wide moat Morningstar con test numerico confermato. Ma entrambi hanno riconciliazione MVF-IQI = "qualità cara": business eccellenti a prezzi non attraenti. FTNT a $139 è il 43% sopra il valore intrinseco; ANET a $175 è il 124% sopra.</p>
+<p><strong>Candidati filiera [TV]:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Market Cap</th>
+<th>PE</th>
+<th>Div. Yield</th>
+<th>Rel. Vol</th>
+<th>Upside analisti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TSE:285A</td>
+<td>—</td>
+<td>¥13.914B</td>
+<td>5,2x</td>
+<td>0,4%</td>
+<td>1,5x</td>
+<td>+290%</td>
+</tr>
+<tr>
+<td>TSE:6890</td>
+<td>—</td>
+<td>¥364B</td>
+<td>7,9x</td>
+<td>4,4%</td>
+<td>0,6x</td>
+<td>+116%</td>
+</tr>
+</tbody>
+</table>
+<p>TSE:285A e 6890 sono giapponesi: PE bassi e upside elevato secondo gli analisti, ma sono TV-only (nessun voto MVF). Data l'esposizione IJPA già nel portafoglio, l'eventuale interesse va valutato come sovrapposizione.</p>
+<p><strong>Verdetto filiera</strong>: aspetta. I nomi di qualità (FTNT, ANET) sono troppo cari. L'unico modo di entrare è una correzione del 30-40%.</p>
+<hr />
+<h3>Difesa — spesa strutturale in crescita, ma multipli già alti</h3>
+<p>La guerra in Ucraina continua a sostenere la spesa. Gli attacchi russi sugli impianti siderurgici ucraini (FT) creano domanda di ricostruzione e difesa aerea. L'Europa accelera i budget militari.</p>
+<p><strong>Candidati filiera [TV]:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Market Cap</th>
+<th>PE</th>
+<th>Div. Yield</th>
+<th>Rel. Vol</th>
+<th>Upside analisti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SIX:RHM</td>
+<td>Rheinmetall</td>
+<td>$33,8B</td>
+<td>40,2x</td>
+<td>1,5%</td>
+<td>3,5x</td>
+<td>+63%</td>
+</tr>
+<tr>
+<td>NYSE:BA</td>
+<td>Boeing</td>
+<td>$132,5B</td>
+<td>18,4x</td>
+<td>—</td>
+<td>0,5x</td>
+<td>+37%</td>
+</tr>
+</tbody>
+</table>
+<p>RHM è il pure play difesa europeo per eccellenza, ma a 40x PE il prezzo sconta già molto. Boeing a 18x è più ragionevole, ma resta un turnaround incerto con la divisione commerciale sotto pressione.</p>
+<p><strong>Verdetto filiera</strong>: saldo reale per il settore, ma aspetta un punto d'ingresso. RHM sotto 30x PE sarebbe interessante.</p>
+<hr />
+<h3>Gestione rifiuti — infrastruttura invisibile, flussi di cassa prevedibili</h3>
+<p>Settore anticiclico per eccellenza: i rifiuti si producono a prescindere dal PIL. Margini stabili, contratti pluriennali, barriere all'ingresso (permessi, discariche).</p>
+<p><strong>Candidati filiera [TV]:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Market Cap</th>
+<th>PE</th>
+<th>Div. Yield</th>
+<th>Rel. Vol</th>
+<th>Upside analisti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TSE:1803</td>
+<td>Shimizu Corp</td>
+<td>¥1.428B</td>
+<td>7,7x</td>
+<td>4,2%</td>
+<td>0,6x</td>
+<td>+26%</td>
+</tr>
+<tr>
+<td>TSE:5076</td>
+<td>Infroneer</td>
+<td>¥733B</td>
+<td>5,7x</td>
+<td>5,8%</td>
+<td>0,9x</td>
+<td>+39%</td>
+</tr>
+</tbody>
+</table>
+<p>TSE:5076 (Infroneer) è interessante: PE 5,7x, dividendo 5,8%, upside +39%. Giapponese, quindi si somma all'esposizione IJPA. TSE:1803 (Shimizu) è più un contractor che un pure play rifiuti.</p>
+<p><strong>Verdetto filiera</strong>: direzionale positivo. TSE:5076 merita approfondimento ma non è nel Tier 1 MVF e si somma all'esposizione Giappone.</p>
+<hr />
+<h3>Consumer staples — il settore leader del mese, ma attenzione ai prezzi</h3>
+<p>Consumer staples USA è il settore con la migliore performance mensile. La resilienza difensiva in un mese turbolento non sorprende. MO (già in portafoglio) ne beneficia.</p>
+<p><strong>Candidati screener (Tier 1 MVF):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Voto /1000</th>
+<th>V. intrinseco</th>
+<th>V. relativo (PE)</th>
+<th>Dividendo</th>
+<th>Prezzo ideale (MoS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MNST</td>
+<td>Monster Beverage</td>
+<td>865/1000</td>
+<td>$26,68</td>
+<td>26,7x</td>
+<td>Nessuno</td>
+<td>$17,34 (35%)</td>
+</tr>
+</tbody>
+</table>
+<p>MNST è un business eccellente (voto 865/1000, moat numerico confermato) ma a $42,59 è il 60% sopra il valore intrinseco. Riconciliazione: qualità cara. Non è il momento.</p>
+<p><strong>Verdetto filiera</strong>: aspetta. I difensivi sono cari dopo il flight to quality di novembre.</p>
+<hr />
+<h3>Infrastrutture idriche — scarsità strutturale, pochi pure play</h3>
+<p>L'acqua è il collo di bottiglia del XXI secolo. Le infrastrutture idriche globali richiedono investimenti stimati in $1.000 miliardi/anno.</p>
+<p><strong>Candidati filiera [TV]:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Market Cap</th>
+<th>PE</th>
+<th>Div. Yield</th>
+<th>Rel. Vol</th>
+<th>Upside analisti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EURONEXT:VIE</td>
+<td>Veolia Environnement</td>
+<td>€25,6B</td>
+<td>20,6x</td>
+<td>4,3%</td>
+<td>0,8x</td>
+<td>+10%</td>
+</tr>
+</tbody>
+</table>
+<p>Veolia è il leader mondiale del trattamento acque e rifiuti. PE 20,6x e dividendo 4,3% lordo. Attenzione: ritenuta francese al 30%, recuperabile al 15% con domanda di rimborso. Netto Italia effettivo: ~2,8% (3,2% con rimborso). Per un portafoglio piccolo, l'attrito fiscale francese pesa.</p>
+<p><strong>Verdetto filiera</strong>: in osservazione. Veolia è interessante strutturalmente ma il costo fiscale per un investitore italiano riduce il vantaggio cedolare.</p>
+<hr />
+<h3>Siderurgia e metalli speciali — sotto pressione ma con segnali di valore</h3>
+<p>Gli attacchi russi sugli impianti siderurgici ucraini (FT) fermano la produzione per la prima volta nella storia post-sovietica. Riduzione dell'offerta globale = potenziale pressione rialzista sui prezzi dell'acciaio.</p>
+<p><strong>Candidati filiera [TV]:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Market Cap</th>
+<th>PE</th>
+<th>Div. Yield</th>
+<th>Rel. Vol</th>
+<th>Upside analisti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TSE:5440</td>
+<td>Kyoei Steel</td>
+<td>¥68,7B</td>
+<td>8,9x</td>
+<td>4,4%</td>
+<td>2,0x</td>
+<td>+23%</td>
+</tr>
+<tr>
+<td>TSE:5703</td>
+<td>Nippon Light Metal</td>
+<td>¥153,3B</td>
+<td>7,0x</td>
+<td>4,4%</td>
+<td>1,0x</td>
+<td>+24%</td>
+</tr>
+</tbody>
+</table>
+<p>Entrambi giapponesi, PE bassi, dividendi interessanti. Ma si sommano all'esposizione Giappone già nel portafoglio. I candidati cinesi (SSE:600219, HKEX:1378) sono esclusi per la regola mercati sviluppati.</p>
+<p><strong>Verdetto filiera</strong>: direzionale se si vuole puntare sulla riduzione dell'offerta. Per Vale, meglio non aumentare l'esposizione Giappone oltre il 6% attuale.</p>
+<hr />
+<h3>Shipping marittimo — in attesa di catalizzatori</h3>
+<p>Il settore soffre la contrazione della domanda cinese e la sovrapproduzione di navi ordinate durante il boom post-Covid.</p>
+<p>Filiera presente nello screener ma nessun candidato di qualità oggi su mercati sviluppati (l'unico, HKEX:1138, è un mercato che i nostri criteri classificano come EM per Hong Kong).</p>
+<p><strong>Verdetto filiera</strong>: aspetta.</p>
+<hr />
+<h3>Packaging e foreste — nicchia poco analizzata</h3>
+<p><strong>Candidati filiera [TV]:</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Market Cap</th>
+<th>PE</th>
+<th>Div. Yield</th>
+<th>Rel. Vol</th>
+<th>Upside analisti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TSE:1377</td>
+<td>Sakata INX</td>
+<td>¥178,5B</td>
+<td>16,7x</td>
+<td>2,1%</td>
+<td>0,9x</td>
+<td>+54%</td>
+</tr>
+<tr>
+<td>TSE:1376</td>
+<td>Kanematsu</td>
+<td>¥16,4B</td>
+<td>9,9x</td>
+<td>3,4%</td>
+<td>2,1x</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>Upside analisti interessante per TSE:1377, ma come per le altre filiere giapponesi, si aggiunge all'esposizione esistente.</p>
+<p><strong>Verdetto filiera</strong>: in osservazione. Settore poco coperto, bassa copertura analisti = alpha potenziale, ma serve analisi MVF dedicata.</p>
+<hr />
+<h2>3a. Radar settoriale — dove il mercato ha sconti</h2>
+<h4>Sanità — la difensiva per eccellenza, ma i candidati sono giapponesi</h4>
+<p>Il pharma e la sanità beneficiano del flight to quality. Hai già Sanofi (SAN.PA, peso 8,5%) come esposizione settoriale.</p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Prezzo</th>
+<th>Upside su V. intrinseco</th>
+<th>Sconto dai massimi 52w</th>
+<th>IQI</th>
+<th>Rend. netto Italia</th>
+<th>Voto (classe, copertura)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7575.T</td>
+<td>Japan Lifeline</td>
+<td>¥1.657</td>
+<td>+110%</td>
+<td>-4,4%</td>
+<td>79,8</td>
+<td>2,12%</td>
+<td>712/1000 (common, 98%)</td>
+</tr>
+<tr>
+<td>4528.T</td>
+<td>Ono Pharmaceutical</td>
+<td>¥2.610</td>
+<td>+220%</td>
+<td>-2,3%</td>
+<td>64,8</td>
+<td>1,87%</td>
+<td>574/1000 (common, 98%)</td>
+</tr>
+</tbody>
+</table>
+<p>Japan Lifeline (dispositivi medici cardiovascolari) ha un upside del 110% sul valore intrinseco e un IQI di 79,8 — il più alto del radar. Moat numerico superato: ROIC sopra il costo del capitale, margine operativo sopra la mediana, ROIC incrementale positivo a 3 anni. Attenzione: valuta JPY (rischio cambio, non agganciata all'euro), e la ritenuta giapponese è del 15,3% — netto Italia 2,12% con recupero quasi completo.</p>
+<p><strong>Cosa sconta il prezzo</strong>: il titolo è solo al 4,4% dai massimi a 52 settimane, quindi lo sconto non è da panico ma da consolidamento. L'upside enorme sul valore intrinseco suggerisce che il mercato sottovaluta la crescita dei dispositivi cardiaci in un Giappone che invecchia. Il catalizzatore è la spesa sanitaria giapponese strutturalmente crescente. Da verificare: la sostenibilità della crescita dei ricavi (il valore intrinseco incorpora ipotesi di crescita ambiziose) e la quota di mercato rispetto ai concorrenti globali (Medtronic, Edwards Lifesciences). <strong>Interessante, ma si somma all'esposizione Giappone (già 6,1%).</strong></p>
+<p>Ono Pharmaceutical: voto più basso, moat numerico NON confermato, rendimento netto irrilevante. <strong>Sconto giustificato.</strong></p>
+<h4>Assicurazioni — Swiss Re è il nome forte, ma voto parziale e Svizzera complicano</h4>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Prezzo</th>
+<th>Upside su V. intrinseco</th>
+<th>Sconto dai massimi 52w</th>
+<th>IQI</th>
+<th>Rend. netto Italia</th>
+<th>Voto (classe, copertura)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>SREN.SW</td>
+<td>Swiss Re</td>
+<td>CHF 154,25</td>
+<td>+70%</td>
+<td>-3,9%</td>
+<td>63,1</td>
+<td>1,95%</td>
+<td>806/1000 (assicurazione, <strong>46%</strong>)</td>
+</tr>
+<tr>
+<td>NHF.AX</td>
+<td>nib holdings</td>
+<td>AUD 6,92</td>
+<td>+100%</td>
+<td>-11,2%</td>
+<td>54,5</td>
+<td>2,19%</td>
+<td>497/1000 (assicurazione, <strong>46%</strong>)</td>
+</tr>
+</tbody>
+</table>
+<p>Swiss Re: voto parziale, <strong>copertura solo 46%</strong> — mancano SBC/revenue e moat. Il voto 806/1000 è calcolato sulla base 365 (assicurazioni) ma con metà delle metriche omesse: <strong>non è confrontabile con il voto di un'azione ordinaria</strong>. Prima di agire va verificato: combined ratio, riserve sinistri, esposizione catastrofale, e coefficienti di solvibilità (SST ratio). Red flag: Altman Z in zona danger — per un riassicuratore è meno critico che per un'industriale (il modello non è tarato sulle assicurazioni), ma è un segnale da non ignorare.</p>
+<p>La ritenuta svizzera è al 35%, recuperabile al 15% solo con domanda di rimborso al fisco elvetico: netto Italia effettivo 1,95% (2,55% con rimborso). Per un portafoglio da 8.000€, l'attrito è eccessivo.</p>
+<p>Nib holdings (Australia): voto 497/1000 è basso, e anche qui copertura al 46%. Ritenuta australiana al 30%. <strong>Sconto giustificato per entrambi.</strong></p>
+<p>Hai già AXA (11,4%) come esposizione assicurativa — non serve aggiungerne un'altra dallo stesso settore.</p>
+<h4>Industriali e trasporti</h4>
+<p>Nessun candidato nel radar oggi.</p>
+<h4>Telecomunicazioni</h4>
+<p>Nessun candidato nel radar oggi. Hai già DTE (5,4%) come esposizione telecom.</p>
+<hr />
+<h2>3c. Moat Watch — vantaggi competitivi, chi entra e chi esce</h2>
+<h3>Wide (rating Morningstar, fonte VanEck/Morningstar Wide Moat Focus Index)</h3>
+<p>Ultima ricostituzione: 18 settembre 2026. P/FV alla data del 4 settembre 2026 — <strong>quasi 3 mesi fa: i P/FV sono invecchiati, da rileggere con cautela.</strong></p>
+<p><strong>Ingressi recenti (entrati nell'indice perché scesi abbastanza da essere a sconto):</strong></p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>P/FV Morningstar (4 set)</th>
+<th>Prezzo attuale</th>
+<th>Upside V. intrinseco MVF</th>
+<th>IQI</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>META</td>
+<td>0,73</td>
+<td>$628,96</td>
+<td>-30%</td>
+<td>63,9</td>
+<td>Wide confermato, ma MVF dice sopravvalutato</td>
+</tr>
+<tr>
+<td>GOOGL</td>
+<td>0,78</td>
+<td>$274,96</td>
+<td>-70%</td>
+<td>72,5</td>
+<td>Wide confermato, IQI alto ma sopravvalutato</td>
+</tr>
+<tr>
+<td>TDG</td>
+<td>0,77</td>
+<td>$1.175</td>
+<td>0%</td>
+<td>57,9</td>
+<td>Wide + moat numerico, vicino al fair value</td>
+</tr>
+<tr>
+<td>TXN</td>
+<td>0,80</td>
+<td>$281,85</td>
+<td>-60%</td>
+<td>46,1</td>
+<td>Wide ma MVF non conferma sconto</td>
+</tr>
+<tr>
+<td>AZO</td>
+<td>0,81</td>
+<td>$3.399</td>
+<td>+60%</td>
+<td>59,2</td>
+<td>Wide, unico con upside positivo MVF</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Divergenze importanti</strong>: Morningstar vedeva META e GOOGL a sconto (P/FV 0,73 e 0,78), ma il nostro valore intrinseco MVF li vede sopravvalutati del 30-70%. Dopo il rimbalzo del 6,7% settimanale, è probabile che anche i P/FV Morningstar siano risaliti. <strong>Nessuno dei due è un acquisto oggi.</strong></p>
+<p><strong>AZO (AutoZone)</strong>: l'unico ingresso recente dove il MVF conferma un upside positivo (+60% sul valore intrinseco). Moat numerico non confermato, IQI 59,2. Il business è solido (aftermarket auto, anticiclico) ma a $3.399/azione è inaccessibile per un portafoglio da 8.000€ (una sola azione peserebbe il 42%). <strong>Interessante da seguire, impraticabile su questa scala.</strong></p>
+<p><strong>TDG (TransDigm)</strong>: Wide moat + moat numerico, prezzo al fair value MVF (upside 0%). Aerospace &amp; defense, monopolista sui pezzi di ricambio. A $1.175 una azione peserebbe il 14,6% del portafoglio. <strong>Stessa limitazione di scala.</strong></p>
+<p><strong>Uscite per moat</strong> (Morningstar ha declassato il vantaggio competitivo — il segnale più importante):</p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Data</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>TRU</td>
+<td>TransUnion</td>
+<td>set 2026</td>
+<td>Credit bureau: il moat del dato proprietario è stato rivisto al ribasso</td>
+</tr>
+<tr>
+<td>CSGP</td>
+<td>CoStar Group</td>
+<td>set 2026</td>
+<td>Real estate data: concorrenza crescente?</td>
+</tr>
+<tr>
+<td>WDAY</td>
+<td>Workday</td>
+<td>giu 2026</td>
+<td>HR/finance SaaS: erosione del switching cost?</td>
+</tr>
+<tr>
+<td>ORCL</td>
+<td>Oracle</td>
+<td>giu 2026</td>
+<td>Database legacy: cloud ha cambiato le regole</td>
+</tr>
+<tr>
+<td>CRM</td>
+<td>Salesforce</td>
+<td>giu 2026</td>
+<td>CRM SaaS: margini sotto pressione, AI disruption</td>
+</tr>
+<tr>
+<td>ADBE</td>
+<td>Adobe</td>
+<td>giu 2026</td>
+<td>Creative tools: concorrenza AI generativa</td>
+</tr>
+</tbody>
+</table>
+<p>Nessuno di questi è nel tuo portafoglio — nessun impatto diretto. Ma la tendenza è chiara: <strong>il software SaaS sta perdendo moat Morningstar a ritmo accelerato</strong> (5 nomi su 9 uscite sono SaaS). Le barriere al cambio (switching cost) che definivano il moat di queste aziende si erodono con l'AI generativa e la commoditizzazione del software. ACN (consulenza tech) è dall'altra parte della transazione: beneficia della disruption dei clienti. Ma WKL e REN (informazione professionale) devono dimostrare che il loro moat su dati proprietari regge il test dell'AI.</p>
+<p><strong>Uscite per prezzo</strong> (restano Wide ma sono saliti troppo per l'indice):</p>
+<p>WST (West Pharmaceutical), VEEV (Veeva), USB (US Bancorp), TMO (Thermo Fisher), PANW (Palo Alto Networks). VEEV ha gate G4 attivo: <strong>NO-BUY strutturale</strong> a prescindere dal prezzo.</p>
+<hr />
+<h3>Narrow (solo test numerico, NON Morningstar)</h3>
+<p><strong>Moat numerico, da verificare su Morningstar.</strong> L'elenco include titoli analizzati che superano il test numerico del moat (ROIC sopra il costo del capitale, margini, ROIC incrementale) e non hanno rating Wide.</p>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Prezzo</th>
+<th>Voto /1000</th>
+<th>IQI</th>
+<th>Upside V. intrinseco</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7575.T</td>
+<td>Japan Lifeline</td>
+<td>¥1.657</td>
+<td>712</td>
+<td>79,8</td>
+<td>+110%</td>
+</tr>
+<tr>
+<td>LULU</td>
+<td>lululemon athletica</td>
+<td>$108,01</td>
+<td>783</td>
+<td>67,0</td>
+<td>+10%</td>
+</tr>
+<tr>
+<td>UTHR</td>
+<td>United Therapeutics</td>
+<td>$597,72</td>
+<td>764</td>
+<td>63,2</td>
+<td>-40%</td>
+</tr>
+<tr>
+<td>RWAY.MI</td>
+<td>Rai Way</td>
+<td>€4,36</td>
+<td>746</td>
+<td>53,3</td>
+<td>-10%</td>
+</tr>
+<tr>
+<td>GSK.L</td>
+<td>GSK</td>
+<td>£1.942</td>
+<td>668</td>
+<td>49,8</td>
+<td>-100%</td>
+</tr>
+</tbody>
+</table>
+<p>Nessun ingresso né uscita rispetto a ieri (confronto disponibile).</p>
+<p><strong>Japan Lifeline</strong> è il nome più interessante: IQI altissimo (79,8) e upside di 110% sul valore intrinseco. Già coperto nel radar sanità sopra.</p>
+<p><strong>LULU</strong> (lululemon): moat numerico confermato, voto 783/1000, IQI 67. A $108 è quasi al fair value MVF (+10% upside). Il titolo ha sofferto il crollo del retail discretionary. Per Vale, a ~$108 una azione peserebbe ~1,2% del portafoglio — fattibile ma non urgente.</p>
+<p><strong>RWAY.MI</strong> (Rai Way): infrastruttura broadcast italiana. Moat numerico confermato, voto 746/1000, ma upside negativo (-10%): il prezzo è leggermente sopra il valore intrinseco. <strong>Non è un'occasione oggi.</strong> Il rendimento netto Italia è 5,6%, interessante per l'Income Lab (vedi sotto).</p>
+<hr />
+<h2>3b. Income Lab — costruzione portafoglio high income / dividend growth</h2>
+<h3>A) High Yield (rendimento cedolare immediato &gt;4%)</h3>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Settore</th>
+<th>Div. Yield lordo</th>
+<th>Rend. netto Italia</th>
+<th>Valuta</th>
+<th>Voto /1000</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IF.MI</td>
+<td>Banca IFIS</td>
+<td>Financial</td>
+<td>22,5%</td>
+<td>16,6%</td>
+<td>EUR</td>
+<td>555</td>
+<td>⚠️ Yield straordinariamente alto: verificare se il dividendo è sostenibile o straordinario</td>
+</tr>
+<tr>
+<td>RPL.AX</td>
+<td>Regal Partners</td>
+<td>Financial</td>
+<td>14,1%</td>
+<td>7,3% (8,9% con rimborso)</td>
+<td>AUD</td>
+<td>732</td>
+<td>Ritenuta AUS 30%, rimborso a 15%. Rischio cambio AUD. Voto solido</td>
+</tr>
+<tr>
+<td>RWAY.MI</td>
+<td>Rai Way</td>
+<td>Communication Svc</td>
+<td>7,6%</td>
+<td>5,6%</td>
+<td>EUR</td>
+<td>746</td>
+<td>Infrastruttura broadcast IT. Nessuna ritenuta estera, solo 26% IT. Moat numerico</td>
+</tr>
+</tbody>
+</table>
+<p><strong>IF.MI (Banca IFIS)</strong>: il rendimento del 22,5% lordo è anomalo — quasi certamente include un dividendo straordinario o un payout insostenibile. Prima di comprare va verificato: (i) il payout ratio normalizzato, (ii) se il dividendo dello scorso anno era straordinario (cessione NPL, plusvalenza?), (iii) il CET1 e i crediti deteriorati. Voto 555/1000 è basso. Con la cautela dovuta, è un nome nuovo che merita analisi.</p>
+<p><strong>RPL.AX (Regal Partners)</strong>: asset manager australiano, voto 732/1000 solido. Ma la ritenuta australiana al 30% e il rischio cambio AUD rendono il netto effettivo (7,3%) molto meno impressionante del lordo (14,1%). Per un portafoglio piccolo in EUR, l'attrito è significativo.</p>
+<p><strong>RWAY.MI (Rai Way)</strong>: il candidato più pulito. Italiano, nessuna ritenuta estera, netto 5,6% diretto. Moat numerico confermato. A €4,36 il valore intrinseco MVF è €4,33 (upside -1%): il prezzo è al fair value. Non è a sconto, ma non è cara. Se scende sotto €4 diventa interessante. Monitoraggio.</p>
+<h3>B) Dividend Growth (crescita dividendo &gt;6% CAGR 5y, yield anche modesto)</h3>
+<table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Settore</th>
+<th>Yield attuale</th>
+<th>Div. CAGR 5y</th>
+<th>Voto /1000</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IES.DE</td>
+<td>Intesa Sanpaolo</td>
+<td>Financial</td>
+<td>7,7% lordo / 5,7% netto IT</td>
+<td>—</td>
+<td>838</td>
+<td>Voto altissimo, EUR, nessun attrito fiscale. (già proposto: qui perché il voto 838 è il più alto di tutto l'Income Lab — motivazione sufficiente per ricomparire)</td>
+</tr>
+<tr>
+<td>690D.DE</td>
+<td>Haier Smart Home</td>
+<td>Consumer Cyclical</td>
+<td>8,3% lordo / 5,5% netto IT</td>
+<td>—</td>
+<td>513</td>
+<td>Quotata a Francoforte in EUR, ritenuta cinese 10%. Voto modesto</td>
+</tr>
+</tbody>
+</table>
+<p><strong>IES.DE (Intesa Sanpaolo)</strong>: il voto MVF più alto dell'intero Income Lab (838/1000). Rendimento netto 5,7% senza alcun attrito fiscale o valutario (EUR su Xetra). Per un portafoglio piccolo orientato al reddito, è il candidato più efficiente. Attenzione: è una banca — voto parziale probabile per la specifica bancaria; va verificato il CET1 e il tasso di crediti deteriorati prima di comprare.</p>
+<h3>C) High Income alternativo</h3>
+<p>Nessun candidato di qualità oggi per questa categoria — i livelli dei tassi (10Y UST a 4,94%) rendono il cash e i BTP più attraenti di ETF obbligazionari HY per un investitore europeo con portafoglio piccolo.</p>
+<p><strong>Idea PAC del mese</strong>: RWAY.MI — infrastruttura broadcast italiana, moat numerico, netto 5,6%, nessun attrito fiscale, prezzo al fair value. Monitorare per un ingresso sotto €4.</p>
+<hr />
+<h2>4. Fintech globale</h2>
+<h3>Le building societies britanniche battono le fintech nella competizione bancaria UK</h3>
+<p>Il Financial Times riporta che non sono le fintech ma le building societies vittoriane a guidare la concorrenza nel mercato bancario britannico. I challenger digitali faticano a recuperare il vantaggio delle banche tradizionali costruito in decenni. Il tema è controintuitivo: la tecnologia non basta quando il cliente cerca solidità e presenza territoriale.</p>
+<blockquote>
+<p><strong>Perché ti riguarda (Proxima):</strong><br />
+- Conferma il posizionamento "Solido come una banca privata, accessibile come un'app": il messaggio di Proxima è esattamente la sintesi di ciò che funziona (solidità percepita) + ciò che manca alle building societies (accessibilità digitale)<br />
+- La lezione UK è che il brand conta più dell'UX quando si gestiscono risparmi: Proxima deve costruire fiducia prima di funzionalità<br />
+- Idea content marketing: "Perché le fintech non battono le banche — e come noi vogliamo fare diversamente"</p>
+</blockquote>
+<h3>L'AI disruption spinge gli studi legali USA a ritardare i deal di private equity</h3>
+<p>Il Financial Times riporta che gli investitori di PE chiedono garanzie sulla capacità degli studi legali di adattarsi all'AI con nuovi modelli di fatturazione. L'incertezza rallenta le operazioni di M&amp;A nel settore legal tech.</p>
+<blockquote>
+<p><strong>Perché ti riguarda (Proxima):</strong><br />
+- L'AI disruption nel settore servizi professionali è lo stesso tema che tocca WKL e REN (informazione professionale e analytics): se il modello di billing degli studi legali cambia, cambia anche il modo in cui comprano dati e software — sorvegliare<br />
+- Per il posizionamento di Proxima: l'AI è un'opportunità per automatizzare la compliance e la reportistica, non una minaccia se integrata presto</p>
+</blockquote>
+<hr />
+<h2>5. Regolamentazione</h2>
+<p>Nessuna notizia regolatoria rilevante nel weekend (CONSOB, OCF, ESMA, MiCA silenti).</p>
+<p><strong>Fun fact normativo</strong>: lo sciopero generale proclamato dai sindacati di base per il 4 dicembre include cortei in 12 città italiane. Non è un fatto regolatorio in senso stretto, ma se toccasse i servizi bancari (sportelli chiusi, ritardi nei bonifici), potrebbe ritardare l'operatività di Proxima con i fornitori — da monitorare per la settimana.</p>
+<p><strong>Opportunità content Proxima</strong>: con la Manovra sotto i riflettori (Repubblica, 29/11), un post sulla tassazione del risparmio gestito in Italia — come funziona la doppia ritenuta sui dividendi esteri, perché molti investitori retail non sanno che pagano il 30% + 26% su un dividendo USA — sarebbe un contenuto ad alto valore educativo e posizionante.</p>
+<hr />
+<h2>6. Competitor</h2>
+<p>Nessuna mossa strategica di marketing dei competitor italiani nel weekend.</p>
+<p><strong>Idea di differenziazione</strong>: InPost (servizio di armadietti per pacchi) espande in Italia sfidando il porta a porta (Repubblica). Il modello è interessante per Proxima: <strong>la distribuzione non deve essere tradizionale</strong>. Come InPost bypassa il postino con gli armadietti, Proxima può bypassare il consulente finanziario in filiale con un'app + contenuto educativo + raro contatto umano ad alto valore. La chiave è ridurre la frequenza dei contatti ma aumentarne la qualità — l'opposto del modello bancario tradizionale (tanti sportelli, poca consulenza vera).</p>
+<hr />
+<h2>7. Marketing &amp; Growth case study</h2>
+<h3>InPost: come un servizio di locker polacco sta conquistando l'Italia senza un singolo negozio fisico</h3>
+<p>InPost ha costruito la sua rete di armadietti self-service in tutta Europa partendo dalla Polonia, senza mai aprire un punto vendita. Il modello è basato su tre leve: (1) convenienza estrema per il cliente (ritira dove e quando vuoi), (2) costo operativo bassissimo (nessun personale), (3) partnership con i retailer che pagano per il servizio.</p>
+<p><strong>Tre applicazioni per Proxima:</strong><br />
+- <strong>Distribuzione zero-filiale</strong>: il consulente finanziario tradizionale è il "postino" del risparmio gestito. Proxima può essere il "locker": accessibile 24/7, senza appuntamento, con un costo operativo una frazione di quello di una rete commerciale<br />
+- <strong>Partnership con retailer</strong>: come InPost lavora con Amazon e Zalando, Proxima può costruire canali di acquisizione con piattaforme che i suoi clienti target già usano (Revolut, Satispay, Poste — dove gli utenti hanno già il denaro)<br />
+- <strong>Go-to-market per densità locale</strong>: InPost non ha coperto tutta l'Italia in una volta. Ha selezionato le città con la densità giusta di e-commerce. Proxima dovrebbe identificare 3-5 città pilota con la giusta densità di risparmiatori 25-45 con 1-5k€</p>
+<hr />
+<h2>8. Educazione finanziaria</h2>
+<h3>a) Idea per i canali divulgativi</h3>
+<p><strong>"Quanto ti costa la doppia tassa sui dividendi esteri — e come evitarla legalmente"</strong>. La maggioranza degli investitori retail italiani non sa che un dividendo USA viene tassato due volte (30% USA + 26% Italia sul netto), e quasi nessuno sa che la convenzione fiscale riduce la ritenuta USA al 15% se il broker è configurato correttamente (modulo W-8BEN). Ancora meno sanno che per i paesi nordici (Svezia 30%, Danimarca 27%, Svizzera 35%) la ritenuta trattenuta all'origine è SUPERIORE a quella convenzionale, e il recupero richiede una domanda al fisco estero che per importi piccoli non conviene mai. Un post che mostra il rendimento netto reale di un dividendo da 10 paesi diversi su un investimento da 1.000€ sarebbe virale fra i retail.</p>
+<h3>b) Insight di posizionamento</h3>
+<p>L'articolo del FT sulle building societies UK suggerisce un angolo: <strong>Proxima non è una fintech, è una casa di investimento digitale</strong>. La parola "fintech" evoca Revolut, N26, carte colorate e gamification. La parola "casa di investimento" evoca solidità, competenza, orizzonte lungo. Proxima dovrebbe posizionarsi deliberatamente fuori dalla categoria fintech nei materiali di comunicazione, anche se tecnologicamente lo è. Il claim "solido come una banca privata, accessibile come un'app" va bene — ma nei social media serve un nome di categoria nuovo. Proposta: <strong>"digital private investment"</strong> o <strong>"investimento privato digitale"</strong> — nessuno lo usa, è uno spazio bianco.</p>
+<hr />
+<h2>9. To-do della settimana</h2>
+<ol>
+<li><strong>Esegui le vendite</strong>: 7 WKL.AS (sopra 85€) + 1 ACN.VI (sopra 215€). Ricavato combinato ~842€. I prezzi sono al massimo dalla proposta — lunedì/martedì è il momento</li>
+<li><strong>Monitora SAN.PA</strong>: se tocca 100€, vendi 2 azioni (~200€). Imposta un alert a 99,50€</li>
+<li><strong>Prepara il PAC dicembre (300€)</strong>: se le vendite sono eseguite, alloca DTE (4 az. ~108€) + CARM (6 az. ~96€) + riserva trading (96€). Se le vendite non sono eseguite, il PAC va su un singolo titolo per minimizzare le commissioni — CARM (20 az. a ~15,70€ = ~314€) è il candidato più naturale</li>
+<li><strong>Segui ISM Manufacturing (lunedì) e NFP (venerdì)</strong>: sono i dati macro della settimana. Se il mercato del lavoro delude, la Fed potrebbe rallentare i rialzi → positivo per MITT e per l'obbligazionario in generale</li>
+<li><strong>Controlla il 10Y UST</strong>: la soglia è 5%. Se la supera, la tesi MITT va rivista. Oggi è a 4,94% — a un soffio</li>
+</ol>
+<hr />
+<p><em>Idea da girare ad Alex: il rimbalzo settimanale del 6,7% sull'S&amp;P 500 è il momento giusto per valutare se le posizioni da 1 azione (PFE, TSLA, AKAM) hanno ancora senso o vanno chiuse/costruite. Con la liquidità che ha (~1.300€), costruirne una e chiudere le altre è operativamente fattibile.</em></p>
+<p><em>Da segnalare a Diana: RWAY.MI (Rai Way) è un'infrastruttura italiana con moat numerico e rendimento netto 5,6% — è il tipo di nome che potrebbe interessarle come prima esposizione income pura, se decidesse di versare. A €4,36, 10 azioni costano ~44€: scala perfetta per il suo portafoglio.</em></p>
+    </article>
+
+    <div class="footer">
+      Proxima Daily &mdash; generato il 2026-11-30 02:19 &mdash; uso personale
+    </div>
+
+  </div>
+</body>
+</html>
