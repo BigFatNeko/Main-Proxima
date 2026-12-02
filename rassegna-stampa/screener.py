@@ -16,7 +16,7 @@ USO:
     python screener.py --region ASIA --strategy quality
 
 DIPENDENZE:
-    pip install tradingview-screener yfinance pandas numpy
+    pip install -r requirements.txt   (TradingView: client interno tv_query.py)
 """
 
 from __future__ import annotations
@@ -45,12 +45,17 @@ logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(mess
                     datefmt="%H:%M:%S")
 log = logging.getLogger("mvf_screener")
 
+# Client interno (tv_query.py): il pacchetto tradingview-screener e' sparito
+# da PyPI a dicembre 2026.
 try:
-    from tradingview_screener import Query, Column
+    try:
+        from .tv_query import Query, Column
+    except ImportError:
+        from tv_query import Query, Column
     TV_OK = True
 except ImportError:
     TV_OK = False
-    log.warning("tradingview-screener non installato. pip install tradingview-screener")
+    log.warning("tv_query non importabile: universo TradingView non disponibile")
 
 # MVF v4.1 — modulo valutazione finanziaria
 try:
@@ -598,7 +603,7 @@ def build_universe_tradingview(region: str = "GLOBAL", min_mcap_m: int = 500,
     che altrimenti verrebbero escluse.
     """
     if not TV_OK:
-        log.error("tradingview-screener non installato.")
+        log.error("client TradingView (tv_query) non disponibile.")
         return []
     markets = TV_MARKETS.get(region, ["america"])
     log.info("Universe TV: region=%s, %d mercati × %d righe = max %d ticker",
@@ -764,7 +769,7 @@ def build_universe_dm(min_mcap_m: int = 300, min_price: float = 0.5,
     PERCHE' un titolo e' nell'universo senza rifare la query.
     """
     if not TV_OK:
-        log.error("tradingview-screener non installato.")
+        log.error("client TradingView (tv_query) non disponibile.")
         return [], {}
     from concurrent.futures import ThreadPoolExecutor, as_completed
 
@@ -853,7 +858,7 @@ def build_universe_dm(min_mcap_m: int = 300, min_price: float = 0.5,
 def build_universe_finviz_fallback(min_mcap_m: int = 500,
                                     sector: Optional[str] = None,
                                     limit: int = 500) -> list[str]:
-    """Fallback US-only se tradingview-screener non disponibile."""
+    """Fallback US-only se il client TradingView non e' disponibile."""
     if not FINVIZ_OK:
         return []
     try:
@@ -877,7 +882,7 @@ def build_speculative_universe_tv(region: str = "GLOBAL") -> list[str]:
     Nessun filtro su PE, profittabilità o dividend yield.
     """
     if not TV_OK:
-        log.error("tradingview-screener non installato.")
+        log.error("client TradingView (tv_query) non disponibile.")
         return []
 
     markets = TV_MARKETS.get(region, ["america"])
