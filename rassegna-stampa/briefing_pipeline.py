@@ -175,6 +175,19 @@ def data_briefing() -> str:
                         scelta)
     return datetime.now().strftime("%Y-%m-%d")
 
+
+def giorno_briefing() -> datetime:
+    """Il giorno del briefing come datetime (mezzanotte).
+
+    Tutto cio' che dipende dal calendario (data in testata, modalita'
+    lunedi'/weekend/catch-up, briefing precedenti, giorni agli eventi) va
+    contato da qui e non da datetime.now(): con i cron in ritardo di 14-20
+    ore (dicembre 2026) il briefing del martedi' gira martedi' pomeriggio, e
+    "adesso" e' un altro giorno rispetto a quello che il lettore apre.
+    """
+    return datetime.strptime(data_briefing(), "%Y-%m-%d")
+
+
 def load_portfolio(user: str) -> dict:
     """Carica portafoglio utente da CSV locale."""
     gender = "femminile" if user.lower() in _FEMININE_USERS else "maschile"
@@ -279,7 +292,7 @@ def _eventi_in_arrivo(ticker_yf, pos: dict) -> None:
     if not isinstance(cal, dict):
         return
 
-    oggi = datetime.now().date()
+    oggi = giorno_briefing().date()
 
     def _giorni(v):
         """Data -> giorni da oggi. Yahoo restituisce date o liste di date."""
@@ -591,7 +604,7 @@ def load_previous_briefings(user: str, days: int = 30) -> list[dict]:
     archive_dir = SCRIPT_DIR.parent / "docs" / "archivio"
     out = []
     for d in range(1, days + 1):
-        date = (datetime.now() - timedelta(days=d)).strftime("%Y-%m-%d")
+        date = (giorno_briefing() - timedelta(days=d)).strftime("%Y-%m-%d")
         # Controlla archivio HTML (persistente) poi output dir locale
         candidates = [
             archive_dir / f"{date}-{user.lower()}.html",
@@ -729,7 +742,7 @@ def estrai_storico_proposte(previous: list[dict], giorni: int = 14) -> dict:
 
 def detect_mode_auto(previous: list[dict]) -> str:
     """Detect modalità da data + briefing precedenti."""
-    today = datetime.now()
+    today = giorno_briefing()
     weekday = today.weekday()  # 0=lun, 5=sab, 6=dom
     holidays = {(1, 1), (4, 25), (5, 1), (8, 15), (12, 25), (12, 26)}
     if (today.month, today.day) in holidays:
@@ -1559,7 +1572,7 @@ def render_html(markdown_briefing: str, user: str, mode: str,
     struttura = struttura_sezioni(body_html)
     html = template.render(
         title=f"Proxima Daily — {user.title()}",
-        date=_format_date_it(datetime.now()),
+        date=_format_date_it(giorno_briefing()),
         user=user, mode=mode, body=body_html,
         preambolo=struttura["preambolo"], sezioni=struttura["sezioni"],
         mercati_in_sezione=struttura["mercati_in_sezione"],
@@ -1589,7 +1602,7 @@ def deliver(output_path: Path, user: str):
     tg_chat = os.environ.get("TELEGRAM_CHAT_ID")
     if tg_token and tg_chat:
         try:
-            date_label = datetime.now().strftime("%d/%m/%Y")
+            date_label = giorno_briefing().strftime("%d/%m/%Y")
             # Invia il file HTML vero (non solo testo) — apribile su iPad/mobile
             with open(output_path, "rb") as f:
                 _requests.post(
