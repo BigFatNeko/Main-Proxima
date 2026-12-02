@@ -38,78 +38,81 @@ except ImportError:
 # Definizione filiere con industry TradingView e criteri specifici
 FILIERE_DEFINITIONS = {
     "semiconduttori": {
-        "industries": ["Semiconductors", "Semiconductor Equipment & Materials",
+        "industries": ["Semiconductors", "Electronic Production Equipment",
                        "Electronic Components"],
         "min_mcap_m": 500,
         "max_per_filiera": 40,
         "bottleneck_keywords": ["lithography", "EUV", "foundry", "fabless"],
     },
     "difesa": {
-        "industries": ["Aerospace & Defense", "Defense"],
+        "industries": ["Aerospace & Defense"],
         "min_mcap_m": 300,
         "max_per_filiera": 30,
         "bottleneck_keywords": ["missile", "radar", "satellite", "drone"],
     },
     "uranio_nucleare": {
-        # TV industry: uranio è "Uranium" o dentro "Other Industrial Metals & Mining"
-        "industries": ["Uranium", "Other Industrial Metals & Mining"],
-        "sectors": [],
+        # TradingView non ha un'industria "uranio": i produttori stanno in
+        # "Other Metals/Minerals" con tutti gli altri minatori, quindi si
+        # filtra anche sul nome della societa'.
+        "industries": ["Other Metals/Minerals", "Coal"],
+        "parole_nel_nome": ["uranium", "nuclear", "cameco", "nexgen", "denison",
+                            "kazatomprom", "paladin", "boss energy", "centrus",
+                            "energy fuels", "fission", "deep yellow", "ur-energy",
+                            "bannerman", "lotus resources", "yellow cake"],
         "min_mcap_m": 50,
         "max_per_filiera": 25,
         "bottleneck_keywords": ["uranium", "nuclear", "fuel cycle"],
     },
     "energia_oilgas": {
-        # TV industries: E&P, integrated, midstream, refining
-        "industries": ["Oil & Gas E&P", "Oil & Gas Integrated",
-                       "Oil & Gas Midstream", "Oil & Gas Refining & Marketing",
-                       "Oil & Gas Drilling", "Oil & Gas Equipment & Services"],
-        "sectors": [],
+        "industries": ["Oil & Gas Production", "Integrated Oil",
+                       "Oil Refining/Marketing", "Oil & Gas Pipelines",
+                       "Contract Drilling", "Oilfield Services/Equipment"],
         "min_mcap_m": 300,
         "max_per_filiera": 35,
         "bottleneck_keywords": ["LNG", "midstream", "pipeline", "oil", "gas", "refin"],
     },
     "rare_earth_metalli": {
-        # TV: metalli critici dentro "Other Industrial Metals & Mining" + "Specialty Chemicals"
-        "industries": ["Other Industrial Metals & Mining", "Specialty Chemicals",
-                       "Industrial Metals & Mining", "Copper"],
-        "sectors": [],
+        # Rame, litio, nichel, terre rare: "Other Metals/Minerals" in TradingView
+        "industries": ["Other Metals/Minerals"],
         "min_mcap_m": 100,
         "max_per_filiera": 30,
         "bottleneck_keywords": ["rare earth", "neodymium", "lithium",
                                 "cobalt", "tungsten", "nickel", "copper", "zinc"],
     },
     "batterie_litio_storage": {
-        # TV: batterie → "Electronic Components"; EV → "Auto Manufacturers"; storage → "Specialty Chemicals"
-        "industries": ["Electronic Components", "Specialty Chemicals",
-                       "Auto Manufacturers", "Auto Parts"],
-        "sectors": [],
+        # Celle e accumulo: "Electrical Products"; litio: "Chemicals: Specialty";
+        # veicoli elettrici: "Motor Vehicles" e "Auto Parts: OEM"
+        "industries": ["Electrical Products", "Electronic Components",
+                       "Chemicals: Specialty", "Motor Vehicles", "Auto Parts: OEM"],
         "min_mcap_m": 100,
         "max_per_filiera": 25,
         "bottleneck_keywords": ["battery", "lithium", "storage", "EV", "electric"],
     },
     "gestione_rifiuti": {
-        # "Environmental & Waste Services" non è un'industria TV standard
-        "industries": ["Waste Management",
-                       "Pollution & Treatment Controls",
-                       "Engineering & Construction"],
+        # Prima c'era anche "Engineering & Construction": riempiva la filiera
+        # di costruttori che coi rifiuti non c'entrano.
+        "industries": ["Environmental Services"],
         "min_mcap_m": 200,
         "max_per_filiera": 20,
         "bottleneck_keywords": ["landfill", "recycling", "hazardous"],
     },
     "consumer_staples": {
-        "industries": ["Food Distribution", "Packaged Foods",
-                       "Household & Personal Products",
-                       "Beverages—Non-Alcoholic", "Tobacco"],
+        "industries": ["Food Distributors", "Food: Major Diversified",
+                       "Food: Specialty/Candy", "Food: Meat/Fish/Dairy",
+                       "Household/Personal Care", "Beverages: Non-Alcoholic",
+                       "Tobacco"],
         "min_mcap_m": 500,
         "max_per_filiera": 30,
         "bottleneck_keywords": ["brand", "distribution"],
     },
     "helium_gas_industriali": {
-        # Air Products, Linde, Air Liquide, Messer → "Specialty Chemicals" in TV
-        # Distributori gas industriali → "Industrial Distribution"
-        "industries": ["Specialty Chemicals", "Industrial Distribution",
-                       "Chemicals - Specialty"],
-        "sectors": [],
+        # Linde, Air Liquide, Air Products, Nippon Sanso stanno fra i chimici:
+        # si filtra sul nome per non prendere tutta la chimica.
+        "industries": ["Chemicals: Major Diversified", "Chemicals: Specialty",
+                       "Industrial Specialties", "Wholesale Distributors"],
+        "parole_nel_nome": ["linde", "air liquide", "air products", "nippon sanso",
+                            "messer", "helium", "industrial gas", "sol s.p.a",
+                            "sol spa", "air water"],
         "min_mcap_m": 300,
         "max_per_filiera": 15,
         "bottleneck_keywords": ["helium", "industrial gas", "air", "gas", "linde",
@@ -119,13 +122,12 @@ FILIERE_DEFINITIONS = {
     # ── NUOVE FILIERE POCO ANALIZZATE ─────────────────────────────────────────
 
     "agroalimentare_upstream": {
-        # Fertilizzanti/sementi/pesticidi → "Agricultural Inputs" in TV
-        # Macchinari agricoli (Deere, AGCO, CNH) → "Agricultural & Farm Machinery" o "Farm & Heavy Construction Machinery"
-        "industries": ["Agricultural Inputs",
-                       "Agricultural & Farm Machinery",
-                       "Farm & Heavy Construction Machinery",
-                       "Farm Machinery"],
-        "sectors": [],
+        # Fertilizzanti e agrofarmaci: "Chemicals: Agricultural"; macchine
+        # agricole: "Trucks/Construction/Farm Machinery"; sementi e
+        # commercio di materie prime agricole: "Agricultural Commodities/Milling"
+        "industries": ["Chemicals: Agricultural",
+                       "Trucks/Construction/Farm Machinery",
+                       "Agricultural Commodities/Milling"],
         "min_mcap_m": 200,
         "max_per_filiera": 25,
         "bottleneck_keywords": ["fertilizer", "potash", "nitrogen", "seed",
@@ -158,10 +160,7 @@ FILIERE_DEFINITIONS = {
     },
 
     "infrastrutture_idriche": {
-        # TV industry per water utilities specifiche (non tutte le Utilities)
-        "industries": ["Water Utilities", "Utilities - Regulated Water",
-                       "Utilities—Regulated Water"],
-        "sectors": [],
+        "industries": ["Water Utilities"],
         "min_mcap_m": 200,
         "max_per_filiera": 20,
         "bottleneck_keywords": ["water", "wastewater", "desalination",
@@ -169,12 +168,10 @@ FILIERE_DEFINITIONS = {
     },
 
     "riassicurazione_specialty": {
-        # TV industries per insurance, separate per tipo (non il macro-settore Finance)
-        "industries": ["Insurance—Reinsurance", "Insurance - Reinsurance",
-                       "Reinsurance", "Insurance—Property & Casualty",
-                       "Insurance - Property & Casualty",
-                       "Insurance—Specialty", "Insurance—Life"],
-        "sectors": [],
+        # TradingView non separa i riassicuratori: Munich Re, Swiss Re, Hannover
+        # Re stanno fra "Multi-Line" e "Property/Casualty".
+        "industries": ["Property/Casualty Insurance", "Specialty Insurance",
+                       "Multi-Line Insurance"],
         "min_mcap_m": 500,
         "max_per_filiera": 20,
         "bottleneck_keywords": ["reinsurance", "insurance", "casualty",
@@ -182,11 +179,7 @@ FILIERE_DEFINITIONS = {
     },
 
     "packaging_foreste": {
-        # TV industries: packaging, carta, legno — più specifici del macro-settore
-        "industries": ["Packaging & Containers", "Containers & Packaging",
-                       "Paper & Paper Products", "Paper Products",
-                       "Lumber & Wood Production", "Forest Products"],
-        "sectors": [],
+        "industries": ["Containers/Packaging", "Pulp & Paper", "Forest Products"],
         "min_mcap_m": 200,
         "max_per_filiera": 20,
         "bottleneck_keywords": ["packaging", "cardboard", "corrugated",
@@ -226,14 +219,17 @@ def screen_filiera_tv(filiera_name: str, definition: dict,
     industries = definition.get("industries", [])
     sectors    = definition.get("sectors", [])
     min_mcap   = definition["min_mcap_m"] * 1_000_000
+    parole     = [p.lower() for p in definition.get("parole_nel_nome", [])]
 
-    def query_one(mkt: str, col: str, val: str) -> list[dict]:
-        """col = 'industry' oppure 'sector'."""
+    def query_one(mkt: str, col: str, val: str) -> tuple[list[dict], int]:
+        """col = 'industry' oppure 'sector'. Ritorna (righe, righe grezze
+        restituite da TradingView prima del filtro sul nome)."""
         rows: list[dict] = []
+        grezze = 0
         try:
             q = (Query()
                  .set_markets(mkt)
-                 .select("name", "close", "market_cap_basic",
+                 .select("name", "description", "close", "market_cap_basic",
                          "price_earnings_ttm", "sector", "industry",
                          "dividends_yield", "relative_volume_10d_calc",
                          "price_target_average")
@@ -246,8 +242,13 @@ def screen_filiera_tv(filiera_name: str, definition: dict,
                  .limit(50))
             _count, df = q.get_scanner_data()
             if df is None or df.empty:
-                return rows
+                return rows, 0
+            grezze = len(df)
             for _, row in df.iterrows():
+                if parole:
+                    nome = f"{row.get('description') or ''} {row.get('name') or ''}".lower()
+                    if not any(p in nome for p in parole):
+                        continue
                 rows.append({
                     "tv_ticker": row["ticker"],
                     "name": row.get("name", ""),
@@ -265,17 +266,29 @@ def screen_filiera_tv(filiera_name: str, definition: dict,
         except Exception as e:
             log.warning("filiera=%s mkt=%s %s=%s err=%s",
                         filiera_name, mkt, col, val, e)
-        return rows
+        return rows, grezze
 
+    righe_per_valore: dict = {}
     with ThreadPoolExecutor(max_workers=8) as ex:
-        futs = []
+        futs = {}
         for mkt in markets:
             for ind in industries:
-                futs.append(ex.submit(query_one, mkt, "industry", ind))
+                futs[ex.submit(query_one, mkt, "industry", ind)] = ind
             for sec in sectors:
-                futs.append(ex.submit(query_one, mkt, "sector", sec))
+                futs[ex.submit(query_one, mkt, "sector", sec)] = sec
         for fut in as_completed(futs):
-            all_rows.extend(fut.result())
+            righe, grezze = fut.result()
+            all_rows.extend(righe)
+            righe_per_valore[futs[fut]] = righe_per_valore.get(futs[fut], 0) + grezze
+
+    # Un nome di settore che TradingView non conosce non da' errore: da'
+    # zero righe in silenzio. Cosi' sei filiere su quindici sono rimaste
+    # vuote per mesi (nomi Yahoo invece che TradingView, corretti a dicembre
+    # 2026). Ora lo si vede nel log.
+    for valore, n in sorted(righe_per_valore.items()):
+        if n == 0:
+            log.warning("Filiera %s: '%s' non da' nessun titolo in nessun mercato "
+                        "(nome di settore TradingView sbagliato?)", filiera_name, valore)
 
     log.info("Filiera %s: %d righe prima di dedup", filiera_name, len(all_rows))
 

@@ -108,15 +108,43 @@ jobs:
       # le proprie parti sotto la data del mattino dopo, altrimenti
       # l'assemblaggio non le trova.
       #
-      # Regola: la giornata e' quella della prossima scadenza delle 05:00
-      # UTC (le 07:00 italiane d'estate). Prima delle 05:00 siamo gia' nel
-      # giorno giusto; dopo, stiamo preparando il giorno dopo. Vale per
-      # tutte le fasce, sia che girino alle 22:48 sia alle 03:00, percio'
-      # l'intera catena concorda anche con ritardi molto diversi fra loro.
+      # Regola per i cron: si parte dall'ORARIO PROGRAMMATO della fascia,
+      # non da quello in cui GitHub la consegna. L'istanza programmata e'
+      # l'ultima occorrenza dell'orario del cron (minuto e ora) non successiva
+      # ad adesso, in un giorno ammesso dal cron (0-5 = dom-ven); la giornata
+      # del briefing e' il giorno dopo. Regge ritardi fino a 24 ore.
+      # Perche': fino al 2 dicembre 2026 la regola era "prima delle 05:00 UTC
+      # e' oggi, dopo e' domani", tarata su ritardi di 5-7 ore. A dicembre i
+      # ritardi sono arrivati a 14-20 ore: la catena di lunedi' sera, girata
+      # martedi' mattina, e' uscita datata mercoledi', e quella di martedi'
+      # sera, girata mercoledi' pomeriggio, datata giovedi'. Due catene
+      # potevano finire sotto la stessa data e mescolare le parti.
+      #
+      # A mano (workflow_dispatch) vale la data scelta; senza data, la vecchia
+      # regola delle 05:00 UTC.
       - name: Calcola data
         id: date
         run: |
           D="${{ github.event.inputs.data }}"
+          CRON="${{ github.event.schedule }}"
+          ADESSO=$(date -u +%s)
+          if [ -z "$D" ] && [ -n "$CRON" ]; then
+            read -r MIN ORA _ _ DOW <<< "$CRON"
+            G=$(date -u +%Y-%m-%d)
+            if [ "$(date -u -d "$G $ORA:$MIN" +%s)" -gt "$ADESSO" ]; then
+              G=$(date -u -d "$G -1 day" +%Y-%m-%d)
+            fi
+            if [[ "$DOW" =~ ^([0-6])-([0-6])$ ]]; then
+              for _ in 1 2 3 4 5 6 7; do
+                W=$(date -u -d "$G" +%w)
+                if [ "$W" -ge "${BASH_REMATCH[1]}" ] && [ "$W" -le "${BASH_REMATCH[2]}" ]; then break; fi
+                G=$(date -u -d "$G -1 day" +%Y-%m-%d)
+              done
+            fi
+            D=$(date -u -d "$G +1 day" +%Y-%m-%d)
+            RIT=$(( (ADESSO - $(date -u -d "$G $ORA:$MIN" +%s)) / 60 ))
+            echo "::notice::Fascia programmata $G $ORA:$MIN UTC, consegnata con $((RIT / 60))h$((RIT % 60))m di ritardo"
+          fi
           if [ -z "$D" ]; then
             if [ "$((10#$(date -u +%H%M)))" -lt 500 ]; then
               D=$(date -u +'%Y-%m-%d')
@@ -354,10 +382,19 @@ jobs:
           git fetch origin
           git pull origin "${GITHUB_REF_NAME}" --ff-only || true
           mkdir -p docs/archivio
+          # Con ritardi di molte ore l'ultima fascia di una catena vecchia puo'
+          # arrivare dopo quella di una catena piu' nuova: il suo briefing va
+          # in archivio ma non deve rimpiazzare il "latest" piu' recente.
+          ULTIMA=$(cat docs/last-generated.txt 2>/dev/null | tr -d '[:space:]')
+          AGGIORNA_LATEST=1
+          if [ -n "$ULTIMA" ] && [[ "$DATE" < "$ULTIMA" ]]; then
+            AGGIORNA_LATEST=0
+            echo "::warning::Briefing del ${DATE} arrivato dopo quello del ${ULTIMA}: solo archivio, latest invariato."
+          fi
           PUBBLICATI=""
           for U in alex vale diana; do
             if [ -s "briefings/${DATE}-${U}.html" ]; then
-              cp "briefings/${DATE}-${U}.html" "docs/${U}-latest.html"
+              if [ "$AGGIORNA_LATEST" = 1 ]; then cp "briefings/${DATE}-${U}.html" "docs/${U}-latest.html"; fi
               cp "briefings/${DATE}-${U}.html" "docs/archivio/${DATE}-${U}.html"
               PUBBLICATI="${PUBBLICATI}${U} "
             else
@@ -368,7 +405,7 @@ jobs:
             echo "::error::Nessun briefing prodotto per ${DATE}."
             exit 1
           fi
-          echo "$DATE" > docs/last-generated.txt
+          if [ "$AGGIORNA_LATEST" = 1 ]; then echo "$DATE" > docs/last-generated.txt; fi
           git add docs/
           git diff --cached --quiet || git commit -m "briefing ${PUBBLICATI}${DATE}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
