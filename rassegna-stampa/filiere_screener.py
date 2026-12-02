@@ -23,8 +23,13 @@ from typing import Optional
 
 log = logging.getLogger("filiere")
 
+# Client interno (tv_query.py): il pacchetto tradingview-screener e' sparito
+# da PyPI a dicembre 2026.
 try:
-    from tradingview_screener import Query, Column
+    try:
+        from .tv_query import Query, Column
+    except ImportError:
+        from tv_query import Query, Column
     TV_OK = True
 except ImportError:
     TV_OK = False
