@@ -66,13 +66,17 @@ on:
         description: "Fase da eseguire a mano (tutto = vecchio run unico)"
         type: choice
         default: briefing
-        options: [tutto, contesto, tier1, tier2, tier3, filiere, briefing]
+        options: [catena, tutto, contesto, tier1, tier2, tier3, filiere, briefing]
       fetta:
         description: "Solo per tier1: fetta i/n, es. 2/3 (vuoto = intero universo)"
         type: string
         default: ''
       data:
         description: "Giornata del briefing AAAA-MM-GG (vuoto = calcolata in automatico)"
+        type: string
+        default: ''
+      catena:
+        description: "Uso interno: 'si' = finita questa fascia, lancia la successiva"
         type: string
         default: ''
 
@@ -91,6 +95,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write     # la catena lancia la fascia successiva con workflow_dispatch
 
 jobs:
   fascia:
@@ -145,6 +150,12 @@ jobs:
             RIT=$(( (ADESSO - $(date -u -d "$G $ORA:$MIN" +%s)) / 60 ))
             echo "::notice::Fascia programmata $G $ORA:$MIN UTC, consegnata con $((RIT / 60))h$((RIT % 60))m di ritardo"
           fi
+          # Catena avviata dall'esterno senza data: e' l'avvio del mattino,
+          # quindi il briefing e' quello di oggi in Italia, a qualunque ora
+          # arrivi davvero il dispatch.
+          if [ -z "$D" ] && [ "${{ github.event.inputs.fase }}" = "catena" ]; then
+            D=$(TZ=Europe/Rome date +%Y-%m-%d)
+          fi
           if [ -z "$D" ]; then
             if [ "$((10#$(date -u +%H%M)))" -lt 500 ]; then
               D=$(date -u +'%Y-%m-%d')
@@ -178,17 +189,34 @@ jobs:
             echo "::error::Fase non determinata (schedule='${{ github.event.schedule }}'). Nessun ramo del case corrisponde: il calendario dei cron e la mappa delle fasi sono fuori sincrono."
             exit 1
           fi
+          # Catena: "catena" e' il primo anello (contesto + filiere); ogni
+          # fascia, finita, lancia la successiva (ultimo step del job).
+          C="${{ github.event.inputs.catena }}"
+          if [ "$F" = "catena" ]; then F=contesto_filiere; S=''; C=si; fi
+          # Briefing gia' pubblicato per questa data: i cron (riserva, spesso
+          # in ritardo di molte ore) e gli anelli della catena non rifanno
+          # il lavoro ne' richiamano Claude. Un avvio manuale esplicito di
+          # una singola fase invece gira comunque.
+          D="${{ steps.date.outputs.today }}"
+          if { [ -n "${{ github.event.schedule }}" ] || [ "$C" = si ]; } \
+             && ls docs/archivio/"$D"-*.html >/dev/null 2>&1; then
+            echo "::notice::Briefing del $D gia' pubblicato: fascia $F saltata."
+            F=salta; S=''; C=''
+          fi
           echo "fase=$F"  >> $GITHUB_OUTPUT
           echo "fetta=$S" >> $GITHUB_OUTPUT
-          echo "::notice::Fascia in esecuzione: $F ${S:+(fetta $S)}"
+          echo "catena=$C" >> $GITHUB_OUTPUT
+          echo "::notice::Fascia in esecuzione: $F ${S:+(fetta $S)}${C:+ (catena)}"
 
       - name: Setup Python 3.11
+        if: ${{ steps.fase.outputs.fase != 'salta' }}
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
 
       - name: Installa dipendenze
+        if: ${{ steps.fase.outputs.fase != 'salta' }}
         run: pip install -r rassegna-stampa/requirements.txt
 
       # Rating di moat Morningstar (da VanEck): servono al voto (Tier 1) e al
@@ -322,6 +350,7 @@ jobs:
           fi
 
       - name: "Fase: assembla le parti"
+        id: assembla
         if: ${{ steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' }}
         env:
           # Senza questa, l'assemblaggio cercherebbe le parti nella cartella
@@ -332,8 +361,13 @@ jobs:
           cd rassegna-stampa
           python screener.py --stage assembla
 
+      # Senza parti assemblate (Tier 1 mancante, screener fallito) i briefing
+      # NON partono: uscirebbero senza dati dello screener e Claude si
+      # pagherebbe lo stesso. Successo il 2 dicembre 2026: Vale e Diana
+      # generati e pubblicati senza screener perche' avevano !cancelled().
+      # !cancelled() resta su Vale e Diana per non legarle a un errore di Alex.
       - name: Genera briefing Alex
-        if: ${{ steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' }}
+        if: ${{ steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' && steps.assembla.outcome == 'success' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BRIEFING_PORTFOLIO_DIR: ${{ github.workspace }}/rassegna-stampa/portafogli_examples
@@ -348,7 +382,7 @@ jobs:
       # E' successo il 17 agosto — un solo 400 sull'API ha lasciato tutti
       # senza briefing.
       - name: Genera briefing Vale
-        if: ${{ !cancelled() && steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' && steps.assembla.outcome == 'success' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BRIEFING_PORTFOLIO_DIR: ${{ github.workspace }}/rassegna-stampa/portafogli_examples
@@ -360,7 +394,7 @@ jobs:
           python briefing_pipeline.py --user vale --skip-screener
 
       - name: Genera briefing Diana
-        if: ${{ !cancelled() && steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' && steps.assembla.outcome == 'success' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BRIEFING_PORTFOLIO_DIR: ${{ github.workspace }}/rassegna-stampa/portafogli_examples
@@ -409,3 +443,28 @@ jobs:
           git add docs/
           git diff --cached --quiet || git commit -m "briefing ${PUBBLICATI}${DATE}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      # Catena: lancia la fascia successiva con la stessa data. Anche se questa
+      # fascia e' fallita: come per i cron, un tier mancante non deve fermare
+      # il briefing (l'assemblaggio dichiara cosa manca). Le fasce girano su
+      # runner diversi, quindi con IP diversi: per Yahoo ogni fascia riparte
+      # pulita anche senza la mezz'ora di distanza dei cron.
+      - name: Lancia la fascia successiva della catena
+        if: ${{ !cancelled() && steps.fase.outputs.catena == 'si' && steps.fase.outputs.fase != 'briefing' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          F="${{ steps.fase.outputs.fase }}"; S="${{ steps.fase.outputs.fetta }}"
+          case "$F|$S" in
+            "contesto_filiere|") N=tier1;    NS='1/3' ;;
+            "tier1|1/3")         N=tier1;    NS='2/3' ;;
+            "tier1|2/3")         N=tier1;    NS='3/3' ;;
+            "tier1|3/3")         N=tier2;    NS='' ;;
+            "tier2|")            N=tier3;    NS='' ;;
+            "tier3|")            N=briefing; NS='' ;;
+            *) echo "::warning::Nessuna fascia dopo '$F' '$S': catena ferma."; exit 0 ;;
+          esac
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/briefing.yml/dispatches" \
+            -f ref="${GITHUB_REF_NAME}" -f "inputs[fase]=$N" -f "inputs[fetta]=$NS" \
+            -f "inputs[data]=${{ steps.date.outputs.today }}" -f "inputs[catena]=si"
+          echo "::notice::Catena: lanciata la fascia $N ${NS:+(fetta $NS)} per il ${{ steps.date.outputs.today }}"

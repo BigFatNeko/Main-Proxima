@@ -13,9 +13,20 @@ Lo storico resta in git: `git log -- PROXIMA-Main/04-briefing/pipeline/`.
 ## Come gira la versione live
 
 - **Codice:** `rassegna-stampa/`, su `main`.
-- **Esecuzione:** GitHub Actions, `.github/workflows/briefing.yml` — cron
-  lun–sab più `workflow_dispatch`. Il workflow non è più inchiodato a un
-  branch: fa checkout del ref da cui parte e ripubblica sullo stesso.
+- **Esecuzione:** GitHub Actions, `.github/workflows/briefing.yml`, a fasce
+  (contesto+filiere, Tier 1 in tre fette, Tier 2, Tier 3, briefing). Il
+  workflow non è più inchiodato a un branch: fa checkout del ref da cui parte
+  e ripubblica sullo stesso.
+- **Avvio (da dicembre 2026):** un'attività pianificata esterna lancia ogni
+  mattina lun–sab alle 05:41 italiane `workflow_dispatch` con `fase=catena`
+  e la data del giorno; ogni fascia, finita, lancia la successiva (~40
+  minuti in tutto). Motivo: i cron di GitHub arrivavano con 14-20 ore di
+  ritardo. I cron serali restano come **riserva**: se il briefing della loro
+  data è già pubblicato saltano senza rifare nulla, e lo stesso vale per gli
+  anelli della catena.
+- **Avvio a mano:** Actions → "Proxima — Briefing Mattutino" → Run workflow,
+  `fase=catena` (data vuota = calcolata, oppure AAAA-MM-GG). Una singola fase
+  scelta a mano gira sempre, anche se il briefing è già pubblicato.
 - **Output:** `docs/alex-latest.html`, `docs/vale-latest.html` e
   `docs/archivio/`, serviti via GitHub Pages.
 - **Destinatari:** portafogli `alex`, `vale` e `diana`
