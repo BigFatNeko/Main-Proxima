@@ -150,6 +150,12 @@ jobs:
             RIT=$(( (ADESSO - $(date -u -d "$G $ORA:$MIN" +%s)) / 60 ))
             echo "::notice::Fascia programmata $G $ORA:$MIN UTC, consegnata con $((RIT / 60))h$((RIT % 60))m di ritardo"
           fi
+          # Catena avviata dall'esterno senza data: e' l'avvio del mattino,
+          # quindi il briefing e' quello di oggi in Italia, a qualunque ora
+          # arrivi davvero il dispatch.
+          if [ -z "$D" ] && [ "${{ github.event.inputs.fase }}" = "catena" ]; then
+            D=$(TZ=Europe/Rome date +%Y-%m-%d)
+          fi
           if [ -z "$D" ]; then
             if [ "$((10#$(date -u +%H%M)))" -lt 500 ]; then
               D=$(date -u +'%Y-%m-%d')
@@ -344,6 +350,7 @@ jobs:
           fi
 
       - name: "Fase: assembla le parti"
+        id: assembla
         if: ${{ steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' }}
         env:
           # Senza questa, l'assemblaggio cercherebbe le parti nella cartella
@@ -354,8 +361,13 @@ jobs:
           cd rassegna-stampa
           python screener.py --stage assembla
 
+      # Senza parti assemblate (Tier 1 mancante, screener fallito) i briefing
+      # NON partono: uscirebbero senza dati dello screener e Claude si
+      # pagherebbe lo stesso. Successo il 2 dicembre 2026: Vale e Diana
+      # generati e pubblicati senza screener perche' avevano !cancelled().
+      # !cancelled() resta su Vale e Diana per non legarle a un errore di Alex.
       - name: Genera briefing Alex
-        if: ${{ steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' }}
+        if: ${{ steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' && steps.assembla.outcome == 'success' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BRIEFING_PORTFOLIO_DIR: ${{ github.workspace }}/rassegna-stampa/portafogli_examples
@@ -370,7 +382,7 @@ jobs:
       # E' successo il 17 agosto — un solo 400 sull'API ha lasciato tutti
       # senza briefing.
       - name: Genera briefing Vale
-        if: ${{ !cancelled() && steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' && steps.assembla.outcome == 'success' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BRIEFING_PORTFOLIO_DIR: ${{ github.workspace }}/rassegna-stampa/portafogli_examples
@@ -382,7 +394,7 @@ jobs:
           python briefing_pipeline.py --user vale --skip-screener
 
       - name: Genera briefing Diana
-        if: ${{ !cancelled() && steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.fase.outputs.fase == 'briefing' && steps.credito.outcome == 'success' && steps.assembla.outcome == 'success' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           BRIEFING_PORTFOLIO_DIR: ${{ github.workspace }}/rassegna-stampa/portafogli_examples
