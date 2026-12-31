@@ -1,0 +1,1823 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>Proxima Daily — Alex</title>
+  <style>
+    /* Proxima Daily — essenziale. Una colonna, molto spazio, poco colore:
+       il colore serve solo a dire su o giu', e a far trovare le occasioni. */
+    :root {
+      --bg:      #f5f5f7;
+      --card:    #ffffff;
+      --fill:    #f5f5f7;
+      --fill-2:  #e8e8ed;
+      --text:    #1d1d1f;
+      --text-2:  #6e6e73;
+      --text-3:  #86868b;
+      --sep:     rgba(0,0,0,.08);
+      --blue:    #0071e3;
+      --blue-bg: #eef5ff;
+      --green:   #1d8a3c;
+      --green-bg:#eaf7ee;
+      --red:     #d70015;
+      --red-bg:  #fdeeee;
+      --orange:  #b25000;
+      --orange-bg:#fff4e5;
+      --radius:  20px;
+      --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Inter, system-ui, sans-serif;
+      --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Inter, system-ui, sans-serif;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      font-feature-settings: "tnum" 1;
+    }
+    .pagina { max-width: 760px; margin: 0 auto; padding: 56px 24px 96px; }
+
+    /* ── TESTATA ── */
+    .testata { margin-bottom: 36px; }
+    .marchio {
+      font-size: 12px; font-weight: 600; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--blue); margin-bottom: 10px;
+    }
+    .testata h1 {
+      font-family: var(--display); font-size: 44px; line-height: 1.06;
+      font-weight: 700; letter-spacing: -.028em;
+    }
+    .testata .data { margin-top: 10px; font-size: 17px; color: var(--text-2); }
+
+    /* ── COMANDI ── */
+    .comandi {
+      display: flex; justify-content: flex-end; gap: 18px;
+      margin: 0 4px 12px; font-size: 14px;
+    }
+    .comandi button {
+      font: inherit; color: var(--blue); background: none; border: 0;
+      cursor: pointer; padding: 4px 0;
+    }
+    .comandi button:hover { text-decoration: underline; }
+
+    /* ── CARD DI SEZIONE ── */
+    .sez {
+      background: var(--card); border-radius: var(--radius);
+      margin-bottom: 14px; overflow: hidden;
+    }
+    .sez > summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center;
+      gap: 16px; padding: 20px 24px; user-select: none;
+      transition: background-color .15s ease;
+    }
+    .sez > summary::-webkit-details-marker { display: none; }
+    .sez > summary:hover { background: #fafafc; }
+    .sez > summary:focus-visible { outline: 3px solid rgba(0,113,227,.35); outline-offset: -3px; border-radius: var(--radius); }
+    .num {
+      flex: none; width: 32px; height: 32px; border-radius: 50%;
+      background: var(--fill); color: var(--text-2);
+      display: grid; place-items: center;
+      font-size: 13px; font-weight: 600;
+    }
+    .tt { flex: 1; min-width: 0; }
+    .tt h2 {
+      font-family: var(--display); font-size: 19px; font-weight: 600;
+      letter-spacing: -.012em; line-height: 1.3;
+    }
+    .anteprima {
+      display: block; margin-top: 2px; font-size: 14px; color: var(--text-3);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .freccia {
+      flex: none; width: 10px; height: 10px; margin-right: 4px;
+      border-right: 2px solid var(--text-3); border-bottom: 2px solid var(--text-3);
+      transform: rotate(-45deg); transition: transform .2s ease;
+    }
+    .sez[open] > summary .freccia { transform: rotate(45deg); }
+    .sez[open] > summary .anteprima { display: none; }
+    .corpo { padding: 4px 24px 26px; }
+    details.sez > .corpo { border-top: 1px solid var(--sep); padding-top: 22px; }
+
+    /* In breve: sempre aperta, la prima cosa da leggere */
+    .breve { padding: 26px 28px 24px; }
+    .breve .etichetta, .evidenza-etichetta {
+      font-size: 12px; font-weight: 600; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--text-3); margin-bottom: 12px;
+    }
+    .breve ol, .breve ul { padding-left: 0; list-style: none; counter-reset: b; }
+    .breve li {
+      counter-increment: b; position: relative; padding-left: 34px;
+      font-size: 17px; line-height: 1.5; margin: 0 0 12px;
+    }
+    .breve li:last-child { margin-bottom: 0; }
+    .breve li::before {
+      content: counter(b); position: absolute; left: 0; top: 1px;
+      width: 22px; height: 22px; border-radius: 50%;
+      background: var(--blue); color: #fff; font-size: 12px; font-weight: 600;
+      display: grid; place-items: center;
+    }
+
+    /* Occasioni: aperte, non comprimibili, segnate in verde */
+    .evidenza-etichetta { margin: 34px 4px 12px; color: var(--green); }
+    .sez.fissa { box-shadow: inset 0 0 0 1px rgba(29,138,60,.18); }
+    .sez.fissa .testa { display: flex; align-items: center; gap: 16px; padding: 22px 24px 4px; }
+    .sez.fissa .num { background: var(--green-bg); color: var(--green); }
+    .sez.fissa .tt h2 { font-size: 22px; }
+
+    /* ── CONTENUTO MARKDOWN ── */
+    .corpo h1 { font-family: var(--display); font-size: 26px; letter-spacing: -.02em; margin: 8px 0 14px; line-height: 1.2; }
+    .corpo h3 {
+      font-family: var(--display); font-size: 18px; font-weight: 600;
+      letter-spacing: -.01em; margin: 28px 0 8px; line-height: 1.35;
+    }
+    .corpo h3:first-child { margin-top: 6px; }
+    .corpo h4 { font-size: 15px; font-weight: 600; margin: 22px 0 6px; }
+    .corpo p { margin: 0 0 14px; }
+    .corpo a { color: var(--blue); text-decoration: none; }
+    .corpo a:hover { text-decoration: underline; }
+    .corpo ul, .corpo ol { margin: 6px 0 16px; padding-left: 22px; }
+    .corpo li { margin: 6px 0; }
+    .corpo li::marker { color: var(--text-3); }
+    .corpo strong { font-weight: 600; }
+    .corpo em { color: var(--text-2); }
+    .corpo hr { border: 0; border-top: 1px solid var(--sep); margin: 28px 0; }
+    .corpo code {
+      font-family: var(--mono); font-size: 13px; background: var(--fill);
+      padding: 1px 6px; border-radius: 6px; color: var(--text-2);
+    }
+    .corpo pre { background: var(--fill); padding: 14px 16px; border-radius: 12px; overflow-x: auto; margin: 8px 0 16px; }
+    .corpo pre code { background: none; padding: 0; }
+
+    /* "Perché ti riguarda" */
+    .corpo blockquote {
+      margin: 12px 0 20px; padding: 14px 18px; border-radius: 14px;
+      background: var(--blue-bg); color: var(--text); font-size: 15px;
+    }
+    .corpo blockquote p { margin: 4px 0; }
+    .corpo blockquote ul { margin: 6px 0 0; padding-left: 18px; }
+    .corpo blockquote li { margin: 4px 0; }
+    .corpo blockquote strong:first-child { color: var(--blue); }
+
+    /* Tabelle: righe sottili, niente griglia, scorrono su telefono */
+    .tbl { overflow-x: auto; margin: 12px -4px 20px; padding: 0 4px; -webkit-overflow-scrolling: touch; }
+    .corpo table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .corpo th {
+      text-align: left; font-size: 11.5px; font-weight: 600; letter-spacing: .04em;
+      text-transform: uppercase; color: var(--text-3);
+      padding: 8px 12px 8px 0; border-bottom: 1px solid var(--sep); white-space: nowrap;
+    }
+    .corpo td { padding: 10px 12px 10px 0; border-bottom: 1px solid var(--sep); vertical-align: top; line-height: 1.4; }
+    .corpo tr:last-child td { border-bottom: 0; }
+    .corpo td:first-child { font-weight: 600; white-space: nowrap; }
+
+    /* ── MERCATI (dentro la sezione 1) ── */
+    .mercati { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin-bottom: 22px; }
+    .mchip { background: var(--fill); border-radius: 14px; padding: 12px 14px; }
+    .mchip-lbl { font-size: 12px; color: var(--text-2); margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mchip-val { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+    .mchip-chg { font-size: 13px; font-weight: 500; color: var(--text-3); }
+    .mchip.up .mchip-chg { color: var(--green); }
+    .mchip.dn .mchip-chg { color: var(--red); }
+
+    /* ── PORTAFOGLIO (dentro la sezione 1) ── */
+    .port-label { font-size: 13px; color: var(--text-2); margin: 4px 0 10px; }
+    .port-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; margin-bottom: 26px; }
+    .pcard { background: var(--fill); border-radius: 14px; padding: 12px 14px; }
+    .pcard.cash-card { background: transparent; box-shadow: inset 0 0 0 1px var(--fill-2); }
+    .pcard-ticker { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pcard-meta { font-size: 12px; color: var(--text-3); }
+    .pcard-price { font-size: 16px; font-weight: 600; margin-top: 8px; }
+    .pcard-mval, .pcard-peso { font-size: 12px; color: var(--text-3); }
+    .pcard-nodata { font-size: 12px; color: var(--text-3); margin-top: 8px; }
+    .pcard-pnl { font-size: 13px; font-weight: 600; margin-top: 2px; }
+    .pnl-up { color: var(--green); }
+    .pnl-down { color: var(--red); }
+    .pcard-evento {
+      display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 999px; background: var(--orange-bg); color: var(--orange);
+    }
+
+    .piede { margin-top: 48px; text-align: center; font-size: 12px; color: var(--text-3); }
+
+    @media (max-width: 600px) {
+      .pagina { padding: 32px 16px 72px; }
+      .testata h1 { font-size: 34px; }
+      .sez > summary { padding: 18px 18px; gap: 12px; }
+      .corpo { padding: 4px 18px 22px; }
+      .sez.fissa .testa { padding: 20px 18px 4px; gap: 12px; }
+      .breve { padding: 22px 20px; }
+      .tt h2 { font-size: 17px; }
+      .sez.fissa .tt h2 { font-size: 20px; }
+      .mercati, .port-grid { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+    }
+    @media print {
+      body { background: #fff; }
+      .comandi, .freccia { display: none; }
+      .sez { box-shadow: none !important; border: 1px solid #ddd; break-inside: auto; }
+      .anteprima { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="pagina">
+
+  <header class="testata">
+    <div class="marchio">Proxima Daily</div>
+    <h1>Buongiorno, Alex.</h1>
+    <div class="data">Giovedì 31 Dicembre 2026 · Daily</div>
+  </header>
+
+  
+
+    
+
+    
+
+    
+    
+
+      
+      <section class="sez breve" id="sez-0">
+        <div class="etichetta">In breve</div>
+        <h2 hidden>In breve</h2>
+        
+<ol>
+<li>Fed hawkish nei verbali di dicembre: quasi tutti i membri vogliono alzare ancora i tassi — il 10Y chiude l'anno sopra il 5% per la prima volta dal 2001</li>
+<li>Ultimo giorno dell'anno: la finestra per il tax-loss selling su RMS chiude stasera — la decisione è binaria e definitiva</li>
+<li>Brent crolla del 4,4% su attese di surplus 2027; Piazza Affari +15% nel 2026, regina d'Europa</li>
+</ol>
+      </section>
+
+      
+
+    
+
+      
+        
+      <div class="comandi">
+        <button type="button" data-azione="apri">Espandi tutto</button>
+        <button type="button" data-azione="chiudi">Comprimi tutto</button>
+      </div>
+        
+      <details class="sez" id="sez-1">
+        <summary>
+          <span class="num">1</span>
+          <span class="tt"><h2>Mercati &amp; Portfolio Alex</h2><span class="anteprima">Strip mercato · Le tue posizioni · Mercato in generale</span></span>
+          <span class="freccia" aria-hidden="true"></span>
+        </summary>
+        <div class="corpo">
+          
+    
+    <div class="mercati">
+      
+        
+        
+      <div class="mchip dn">
+        <div class="mchip-lbl">S&P 500</div>
+        <div class="mchip-val">7331.44</div>
+        <div class="mchip-chg">-0.84%</div>
+      </div>
+      
+        
+        
+      <div class="mchip up">
+        <div class="mchip-lbl">FTSE MIB</div>
+        <div class="mchip-val">51683.41</div>
+        <div class="mchip-chg">+0.19%</div>
+      </div>
+      
+        
+        
+      <div class="mchip up">
+        <div class="mchip-lbl">Nikkei</div>
+        <div class="mchip-val">60755.81</div>
+        <div class="mchip-chg">+1.35%</div>
+      </div>
+      
+        
+        
+      <div class="mchip dn">
+        <div class="mchip-lbl">Brent</div>
+        <div class="mchip-val">85.44</div>
+        <div class="mchip-chg">-4.40%</div>
+      </div>
+      
+        
+        
+      <div class="mchip dn">
+        <div class="mchip-lbl">EUR/USD</div>
+        <div class="mchip-val">1.06</div>
+        <div class="mchip-chg">-0.75%</div>
+      </div>
+      
+        
+        
+      <div class="mchip dn">
+        <div class="mchip-lbl">10Y UST</div>
+        <div class="mchip-val">5.06</div>
+        <div class="mchip-chg">-0.16%</div>
+      </div>
+      
+    </div>
+    
+    
+    
+    
+    <div class="port-label">Portafoglio · 28 posizioni · liquidità 1298 €</div>
+    <div class="port-grid">
+      
+      <div class="pcard">
+        <div class="pcard-ticker">VUAA</div>
+        <div class="pcard-meta">756 az. · USD</div>
+        
+        <div class="pcard-price">142.62</div>
+        <div class="pcard-mval">≈ 107821 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +8.2% · +8172
+        </div>
+        
+        
+        <div class="pcard-peso">30.2% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">MAERSK-A</div>
+        <div class="pcard-meta">7 az. · DKK</div>
+        
+        <div class="pcard-price">22200.00</div>
+        <div class="pcard-mval">≈ 155400 DKK</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +46.5% · +49297
+        </div>
+        
+        
+        <div class="pcard-peso">6.2% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">EIMI</div>
+        <div class="pcard-meta">673 az. · USD</div>
+        
+        <div class="pcard-price">47.28</div>
+        <div class="pcard-mval">≈ 31819 USD</div>
+        
+        <div class="pcard-pnl pnl-down">
+          -5.7% · -1938
+        </div>
+        
+        
+        <div class="pcard-peso">8.9% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">RIO</div>
+        <div class="pcard-meta">219 az. · AUD</div>
+        
+        <div class="pcard-price">144.96</div>
+        <div class="pcard-mval">≈ 31746 AUD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +0.2% · +77
+        </div>
+        
+        
+        <div class="pcard-peso">5.8% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">EQNR</div>
+        <div class="pcard-meta">757 az. · USD</div>
+        
+        <div class="pcard-price">39.31</div>
+        <div class="pcard-mval">≈ 29758 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +45.7% · +9334
+        </div>
+        
+        
+        <div class="pcard-peso">8.3% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">INSW</div>
+        <div class="pcard-meta">259 az. · USD</div>
+        
+        <div class="pcard-price">116.59</div>
+        <div class="pcard-mval">≈ 30197 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +75.7% · +13012
+        </div>
+        
+        
+        <div class="pcard-peso">8.4% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">R2US</div>
+        <div class="pcard-meta">239 az. · USD</div>
+        
+        <div class="pcard-price">77.70</div>
+        <div class="pcard-mval">≈ 18570 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +0.7% · +124
+        </div>
+        
+        
+        <div class="pcard-peso">5.2% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">BLK</div>
+        <div class="pcard-meta">17 az. · USD</div>
+        
+        <div class="pcard-price">1121.94</div>
+        <div class="pcard-mval">≈ 19073 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +5.2% · +944
+        </div>
+        
+        
+        <div class="pcard-peso">5.3% del totale</div>
+        
+        
+        
+        
+        
+        <div class="pcard-evento">conti fra 14g</div>
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">PST</div>
+        <div class="pcard-meta">653 az. · EUR</div>
+        
+        <div class="pcard-price">24.84</div>
+        <div class="pcard-mval">≈ 16221 EUR</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +7.1% · +1071
+        </div>
+        
+        
+        <div class="pcard-peso">4.8% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">RMS</div>
+        <div class="pcard-meta">8 az. · EUR</div>
+        
+        <div class="pcard-price">1200.50</div>
+        <div class="pcard-mval">≈ 9604 EUR</div>
+        
+        <div class="pcard-pnl pnl-down">
+          -35.0% · -5171
+        </div>
+        
+        
+        <div class="pcard-peso">2.8% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">JNJ</div>
+        <div class="pcard-meta">33 az. · USD</div>
+        
+        <div class="pcard-price">257.93</div>
+        <div class="pcard-mval">≈ 8512 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +60.4% · +3207
+        </div>
+        
+        
+        <div class="pcard-peso">2.4% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">MMM</div>
+        <div class="pcard-meta">41 az. · USD</div>
+        
+        <div class="pcard-price">188.44</div>
+        <div class="pcard-mval">≈ 7726 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +29.8% · +1772
+        </div>
+        
+        
+        <div class="pcard-peso">2.2% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">ENI</div>
+        <div class="pcard-meta">322 az. · EUR</div>
+        
+        <div class="pcard-price">25.10</div>
+        <div class="pcard-mval">≈ 8082 EUR</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +46.2% · +2553
+        </div>
+        
+        
+        <div class="pcard-peso">2.4% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">KO</div>
+        <div class="pcard-meta">47 az. · USD</div>
+        
+        <div class="pcard-price">94.11</div>
+        <div class="pcard-mval">≈ 4423 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +50.5% · +1484
+        </div>
+        
+        
+        <div class="pcard-peso">1.2% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">TGYM</div>
+        <div class="pcard-meta">304 az. · EUR</div>
+        
+        <div class="pcard-price">15.42</div>
+        <div class="pcard-mval">≈ 4688 EUR</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +34.1% · +1192
+        </div>
+        
+        
+        <div class="pcard-peso">1.4% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">PFE</div>
+        <div class="pcard-meta">1 az. · USD</div>
+        
+        <div class="pcard-price">26.55</div>
+        <div class="pcard-mval">≈ 27 USD</div>
+        
+        <div class="pcard-pnl pnl-down">
+          -1.4% · -0
+        </div>
+        
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">SMSD</div>
+        <div class="pcard-meta">1 az. · USD</div>
+        
+        <div class="pcard-price">2870.00</div>
+        <div class="pcard-mval">≈ 2870 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +61.3% · +1091
+        </div>
+        
+        
+        <div class="pcard-peso">0.8% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">TKO</div>
+        <div class="pcard-meta">12 az. · USD</div>
+        
+        <div class="pcard-price">224.36</div>
+        <div class="pcard-mval">≈ 2692 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +19.3% · +436
+        </div>
+        
+        
+        <div class="pcard-peso">0.8% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">STLAP</div>
+        <div class="pcard-meta">94 az. · EUR</div>
+        
+        <div class="pcard-price">2.89</div>
+        <div class="pcard-mval">≈ 272 EUR</div>
+        
+        <div class="pcard-pnl pnl-down">
+          -66.9% · -549
+        </div>
+        
+        
+        <div class="pcard-peso">0.1% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">601728</div>
+        <div class="pcard-meta">100 az. · CNY</div>
+        
+        <div class="pcard-price">7.25</div>
+        <div class="pcard-mval">≈ 725 CNY</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +2.8% · +20
+        </div>
+        
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">TSLA</div>
+        <div class="pcard-meta">1 az. · USD</div>
+        
+        <div class="pcard-price">387.54</div>
+        <div class="pcard-mval">≈ 388 USD</div>
+        
+        <div class="pcard-pnl pnl-down">
+          -13.6% · -61
+        </div>
+        
+        
+        <div class="pcard-peso">0.1% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">SKYD</div>
+        <div class="pcard-meta">9 az. · USD</div>
+        
+        <div class="pcard-price">8.13</div>
+        <div class="pcard-mval">≈ 73 USD</div>
+        
+        <div class="pcard-pnl pnl-down">
+          -20.8% · -19
+        </div>
+        
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">SKYD-WT</div>
+        <div class="pcard-meta">9 az. · USD</div>
+        
+        <div class="pcard-price">3.43</div>
+        <div class="pcard-mval">≈ 31 USD</div>
+        
+        <div class="pcard-pnl pnl-down">
+          -5.5% · -2
+        </div>
+        
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">IGLN</div>
+        <div class="pcard-meta">0.8717 az. · USD</div>
+        
+        <div class="pcard-price">68.39</div>
+        <div class="pcard-mval">≈ 60 USD</div>
+        
+        <div class="pcard-pnl pnl-down">
+          -16.9% · -12
+        </div>
+        
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">TTWO</div>
+        <div class="pcard-meta">7 az. · USD</div>
+        
+        <div class="pcard-price">205.78</div>
+        <div class="pcard-mval">≈ 1440 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +1.2% · +17
+        </div>
+        
+        
+        <div class="pcard-peso">0.4% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">AKAM</div>
+        <div class="pcard-meta">1 az. · USD</div>
+        
+        <div class="pcard-price">125.32</div>
+        <div class="pcard-mval">≈ 125 USD</div>
+        
+        <div class="pcard-pnl pnl-up">
+          +10.1% · +11
+        </div>
+        
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">BKR</div>
+        <div class="pcard-meta">18 az. · USD</div>
+        
+        <div class="pcard-price">48.58</div>
+        <div class="pcard-mval">≈ 874 USD</div>
+        
+        <div class="pcard-pnl pnl-down">
+          -17.2% · -182
+        </div>
+        
+        
+        <div class="pcard-peso">0.2% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      <div class="pcard">
+        <div class="pcard-ticker">IDTM</div>
+        <div class="pcard-meta">34 az. · USD</div>
+        
+        <div class="pcard-price">164.40</div>
+        <div class="pcard-mval">≈ 5590 USD</div>
+        
+        <div class="pcard-pnl pnl-down">
+          -1.1% · -62
+        </div>
+        
+        
+        <div class="pcard-peso">1.6% del totale</div>
+        
+        
+        
+        
+        
+        
+      </div>
+      
+      
+      <div class="pcard cash-card">
+        <div class="pcard-ticker">Liquidità</div>
+        <div class="pcard-meta">conto</div>
+        <div class="pcard-price">1298</div>
+        <div class="pcard-mval">EUR</div>
+      </div>
+      
+    </div>
+    
+  
+          
+<h3>Strip mercato</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Indice</th>
+<th>Valore</th>
+<th>Var. %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>S&amp;P 500</td>
+<td>7.331</td>
+<td>−0,84%</td>
+</tr>
+<tr>
+<td>FTSE MIB</td>
+<td>51.683</td>
+<td>+0,19%</td>
+</tr>
+<tr>
+<td>Nikkei</td>
+<td>60.756</td>
+<td>+1,35%</td>
+</tr>
+<tr>
+<td>Brent</td>
+<td>85,44 $</td>
+<td>−4,40%</td>
+</tr>
+<tr>
+<td>EUR/USD</td>
+<td>1,06</td>
+<td>−0,75%</td>
+</tr>
+<tr>
+<td>10Y UST</td>
+<td>5,06%</td>
+<td>−0,16%</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>COSA SAPERE</strong><br />
+Data: 31 dicembre 2026 — ultimo giorno di negoziazione dell'anno<br />
+Evento chiave: verbali FOMC (rilasciati ieri sera) confermano orientamento hawkish<br />
+Rischio: il 10Y a 5,06% è il massimo di fine anno dal 2001; il dollaro forte (DXY +2,46% sul mese) comprime i rendimenti in euro delle posizioni USD</p>
+</blockquote>
+<h3>Le tue posizioni</h3>
+<p><strong>VUAA.L</strong> — S&amp;P 500 acc, 756 az., 30,2% del portafoglio, +8,2% (+7.707€).<br />
+Hold. La prima posizione per peso assorbe un terzo del portafoglio: la concentrazione è alta ma giustificata dalla funzione core. L'S&amp;P 500 chiude il 2026 a −0,18% sul mese; il FT titola "shift away from growth stocks" come tema 2027. Se la rotazione growth→value si concretizza, VUAA soffre più degli indici equiponderati. Trigger: sotto $130 (−9%) il ribasso è serio; sopra $155 (+9%) il peso sale oltre il 33% — ribilancia 50 azioni verso R2US o IDTM. <code>[nessuna fretta]</code></p>
+<p><strong>INSW</strong> — International Seaways, 259 az., 8,4%, +75,7% (+12.272€).<br />
+Hold. +75,7% è ben sopra la soglia del +30%. Il Brent a −4,4% oggi mette pressione alle tanker rates, ma Bloomberg nota che il mercato oil si prepara a un 2027 di surplus <em>e</em> turbolenza — i noli tanker restano sopra la media ciclica. Earnings il 25/2. Incassare parzialmente resta un'opzione valida ma non urgente: il piano Q1 (finanziare TTWO e PFE) è coperto dalla vendita TGYM. Trigger: sopra $125 (+7%) alleggerisci 30 azioni; sotto $100 (−14%) i noli si normalizzano. <code>[nessuna fretta]</code></p>
+<p><strong>EQNR</strong> — Equinor ADR, 757 az., 8,3%, +45,7% (+8.803€).<br />
+Hold. Il Brent crolla del 4,4% — Bloomberg prevede surplus nel 2027, il che pesa su tutto l'upstream. Ma Equinor ha la componente gas norvegese (TTF a €64, stabile) che fa da cuscinetto. I verbali FOMC hawkish rafforzano il dollaro: positivo per gli utili in NOK→USD. Earnings il 2/2. Trigger invariato: Brent sotto $80 → alleggerisci 100 azioni; sopra $95 il premio geopolitico è eccessivo. <code>[nessuna fretta]</code></p>
+<p><strong>EIMI.L</strong> — MSCI EM IMI, 673 az., 8,9%, −5,7% (−1.828€).<br />
+Hold. EM Broad −5,6% sul mese, Cina verso il peggior anno dal 2022 (Bloomberg), India −4,3%. Il dollaro forte (+2,5% DXY) è il doppio freno: comprime i rendimenti EM e rende la copertura valutaria più costosa. L'ETF è il secondo per peso — una posizione così grande su un'asset class che soffre richiede pazienza o riduzione. Trigger: sotto $44 (−7%) riduci 100 azioni; una svolta nei tassi USA (10Y sotto 4,5%) sarebbe il catalizzatore di rimbalzo. <code>[nessuna fretta]</code></p>
+<p><strong>MAERSK-A.CO</strong> — Maersk A, 7 az., 6,2%, +46,5% (+6.594€).<br />
+Hold. Bloomberg e FT riportano "wild swings in metals markets" e rotte commerciali frammentate — dinamiche che sostengono i noli container. La corona danese è agganciata all'euro: rischio cambio trascurabile. La posizione è sana. Earnings l'11/2. Trigger invariato: sopra DKK 23.000 vendi 1 azione; sotto DKK 17.000 normalizzazione noli. <code>[nessuna fretta]</code></p>
+<p><strong>RIO.AX</strong> — Rio Tinto, 219 az., 5,8%, +0,2% (+47€).<br />
+Hold. Rame verso il primo calo annuale dal 2022 (Bloomberg) — la tesi ciclica non ha ancora pagato. L'AUD aggiunge un secondo livello di incertezza valutaria (AUD/EUR −2% nel mese). La posizione è sostanzialmente flat. Earnings il 18/2. Se il rame inverte nel Q1 con la riapertura dei cantieri cinesi (speranza, non certezza), la posizione si sblocca. Trigger: sotto AUD 130 (−10%) il ciclo pesa — taglia 50 azioni; sopra AUD 160 (+10%) alleggerisci 30 azioni. <code>[nessuna fretta]</code></p>
+<p><strong>R2US.L</strong> — Russell 2000, 239 az., 5,2%, +0,7% (+117€).<br />
+Hold. Il 10Y sopra il 5% è il vincolo strutturale: le small cap USA non respirano con tassi lunghi a questo livello. I verbali FOMC di ieri sera confermano che la Fed vuole alzare ancora — il vento è contrario. Trigger: 10Y sotto 4,5% → R2US si riprende; 10Y sopra 5,2% → alleggerisci 30 azioni. Il prossimo test è il dato sull'occupazione di venerdì 9 gennaio. <code>[nessuna fretta]</code></p>
+<p><strong>BLK</strong> — BlackRock, 17 az., 5,3%, +5,2% (+890€).<br />
+Hold. <strong>Earnings il 14/1 — fra 14 giorni</strong>: primo grande nome della stagione. Il FT riporta commissioni IPO a +55% a/a su Wall Street: positivo per gli AUM e le fee di BLK. I financials USA sono laggard sul mese (−3,5% circa): la pressione sui multipli del settore è il tema, non i fondamentali di BLK. Trigger: sopra $1.200 (+7%) alleggerisci 2 azioni; sotto $950 (−15%) compressione AUM. L'earnings è il catalizzatore. <code>[monitoraggio]</code></p>
+<p><strong>PST.MI</strong> — Poste Italiane, 653 az., 4,8%, +7,1% (+1.071€).<br />
+Hold. Piazza Affari chiude il 2026 a +15%, regina delle borse europee (Repubblica). PST ne ha beneficiato: +7% dal costo. Il nuovo assetto del Polo Strategico Nazionale (TIM 45%, Leonardo 35%, Poste 20%) conferma il ruolo di Poste nella digitalizzazione PA. Earnings il 17/3. Trigger: sotto €21 (−16%) qualcosa è cambiato; sopra €27 (+9%) alleggerisci 100 azioni. <code>[nessuna fretta]</code></p>
+<p><strong>RMS.PA</strong> — Hermès, 8 az., 2,8%, <strong>−35,0% (−5.171€)</strong>.<br />
+<strong>Vendi per tax-loss harvest.</strong> <code>[oggi]</code> Il CEO di Kering (Gucci, stesso settore) ha definito i clienti "crazy" e il titolo è crollato del 2% ai minimi decennali (ANSA, Repubblica) — il lusso europeo è in crisi di narrativa. RMS è a −35% e oggi è l'ultimo giorno utile per compensare la minus con le plus 2026. Vendere 8 azioni a €1.200 genera un credito d'imposta di circa <strong>€1.345</strong> (€5.171 × 26%). Questo credito compensa le tasse su un eventuale alleggerimento futuro di INSW o JNJ. Earnings il 12/2: se vuoi rientrare dopo, nulla lo impedisce (regola dei 30 giorni: non si applica in Italia). <strong>La decisione è binaria e scade stasera.</strong></p>
+<p><strong>JNJ</strong> — J&amp;J, 33 az., 2,4%, +60,4% (+3.024€).<br />
+Hold. Healthcare leader a 1 mese; pharma continua a sovraperformare. +60% è ben sopra la soglia del +30%: il prezzo incorpora già la tesi difensiva. Se vendi RMS, il credito fiscale generato compensa in parte la tassazione su un futuro alleggerimento di JNJ. Earnings il 26/1. Trigger: sopra $270 (+5%) alleggerisci 5 azioni; sotto $230 (−11%) il pharma è in difficoltà. <code>[nessuna fretta]</code></p>
+<p><strong>MMM</strong> — 3M, 41 az., 2,2%, +29,8% (+1.671€).<br />
+Hold. +29,8%, vicino alla soglia del +30%. <strong>Earnings il 19/1 — fra 19 giorni</strong>: il test del turnaround industriale. Se la trimestrale conferma il miglioramento dei margini, la plus è giustificata e si sale verso il target di alleggerimento. Trigger: sopra $200 (+6%) alleggerisci 10 azioni; sotto $160 (−15%) rivedi la tesi. <code>[monitoraggio]</code></p>
+<p><strong>ENI.MI</strong> — Eni, 322 az., 2,4%, +46,2% (+2.553€).<br />
+Hold. Il Brent a −4,4% pesa, ma il TTF a €64 sostiene il downstream gas. Stacco dividendo il 22/3. Bloomberg prevede surplus oil nel 2027: un Brent sotto $80 sarebbe il segnale d'allarme. Trigger: sotto €21 (−16%) il Brent trascina; sopra €26 (+4%) alleggerisci 50 azioni — si è vicini, ma non con il Brent in caduta oggi. <code>[nessuna fretta]</code></p>
+<p><strong>TGYM.MI</strong> — Technogym, 304 az., 1,4%, +34,1% (+1.192€).<br />
+Alleggerisci. <code>[questa settimana]</code> +34,1%, sopra la soglia del +30%. Il piano Q1 resta: vendere ~100 azioni per finanziare TTWO (+5 az.) e PFE (+5 az.). Oggi è l'ultimo giorno dell'anno, Piazza Affari è aperta: se vendi 100 azioni a €15,42 → ricavi ~€1.542, plus tassabile ~€392 × 26% = ~€102. Con il credito da RMS (se venduta) la tassa si compensa. Earnings il 18/3. Trigger: sotto €13 (−16%) la tesi wellness è compromessa. (Invariato dal 30/12, l'operazione resta in agenda Q1.) <code>[questa settimana]</code></p>
+<p><strong>KO</strong> — Coca-Cola, 47 az., 1,2%, +50,5% (+1.400€).<br />
+Hold. +50,5%. Consumer staples laggard come settore USA nel mese, ma KO ha il pricing power per sovraperformare in un contesto di inflazione persistente — i verbali FOMC confermano che l'inflazione è il problema. Earnings il 9/2. Trigger: sopra $100 (+6%) alleggerisci 10 azioni; sotto $85 (−10%) pricing power non regge. <code>[nessuna fretta]</code></p>
+<p><strong>IDTM.L</strong> — Treasury 7-10Y, 34 az., 1,6%, −1,1% (−58€).<br />
+Hold. Il benchmark yield USA chiude l'anno al massimo dal 2001 (Bloomberg). Il 10Y a 5,06% è il peggior contesto possibile per questo ETF: duration 7-10 anni con tassi in salita = prezzo in discesa. L'allocazione obbligazionaria (1,6% vs il 20% aspirazionale) è ancora embrionale, e questa è una buona cosa con la curva che sale. Non accumulare fino a segnali di plateau sui tassi. Trigger: se il 10Y supera 5,3% → la perdita si allarga meccanicamente; se torna sotto 4,7% → aggiungi 10 quote. <code>[nessuna fretta]</code></p>
+<p><strong>SMSD.L</strong> — Samsung GDR Preferred, 1 az., 0,8%, +61,3% (+1.029€).<br />
+Hold. Semiconduttori e Korea entrambi sotto pressione (Korea −3,4% nel mese, tech mediana −23% dai massimi). La plus del 61% è tutta nell'apprezzamento del GDR, non nel settore. È un preferred: routing MVF dedicato, non confrontabile con le azioni ordinarie. Trigger: sotto $2.200 (−23%) rivedi; sopra $3.200 (+12%) incassa. <code>[nessuna fretta]</code></p>
+<p><strong>TKO</strong> — TKO Group, 12 az., 0,8%, +19,3% (+411€).<br />
+Hold. Communication Services leader a un mese. Tech investors stanno comprando team sportivi (FT: $62 mld di M&amp;A, record) — TKO beneficia dell'appetito per asset entertainment "immuni all'AI". Earnings il 24/2. Trigger: sopra $240 (+7%) alleggerisci 3 azioni; sotto $180 (−20%) rivedi. <code>[nessuna fretta]</code></p>
+<p><strong>TTWO</strong> — Take-Two, 7 az., 0,4%, +1,2% (+16€).<br />
+Hold. GTA VI primavera 2027 resta il catalizzatore. La posizione è piccola (€1.359, 0,4%): il piano resta portarla a 12 azioni (~€985 aggiuntivi) finanziandola con la vendita TGYM nel Q1. Earnings il 9/2. Trigger: sotto $190 (−8%) accumula; sopra $260 (+26%) il mercato prezza già GTA VI. <code>[nessuna fretta]</code></p>
+<p><strong>BKR</strong> — Baker Hughes, 18 az., 0,2%, <strong>−17,2% (−171€)</strong>.<br />
+Hold. Il Brent a −4,4% è veleno per i servizi petroliferi: BKR è sensibile sia al prezzo del greggio sia al ciclo capex delle major. Bloomberg prevede surplus 2027 — se le major tagliano capex, il backlog di BKR si contrae. <strong>Earnings il 27/1 — fra 27 giorni: il backlog è il dato chiave.</strong> Non mediare prima delle earnings: la cassa in dollari serve altrove (PFE). Trigger: sotto $42 (−13%) vendi per minus (~€171 × 26% = €44 di credito fiscale — ma questo vale solo nel 2027); earnings 27/1 = verdetto. <code>[monitoraggio]</code></p>
+<p><strong>PFE</strong> — Pfizer, 1 az., 0,0%, −1,4% (−0,36€).<br />
+Accumula. <code>[questa settimana]</code> Stacco dividendo il 22/1 — fra 22 giorni. Il piano resta comprare 5 azioni a ~$26,55 = ~$133 dalla cassa in dollari (ne hai ~$1.297). La spesa è il 10% della liquidità. 6 azioni × $0,42 = $2,52 lordi di dividendo catturati. Earnings il 2/2. Trigger: compra 5 azioni prima del 22/1. <code>[questa settimana]</code></p>
+<p><strong>AKAM</strong> — Akamai, 1 az., 0,0%, +10,1% (+11€).<br />
+Hold. Cybersecurity stocks proiettate a salire nel 2027 (MarketWatch: "AI-linked breaches tip of the iceberg"). AKAM è nel segmento CDN/security ma non è un pure play come PANW o CRWD. Posizione da 1 azione (€118): da costruire o chiudere, non da lasciare a metà. Earnings il 18/2. Trigger: se decidi di costruire, 5 azioni a ~$125 = ~$625 (quasi metà della cassa); altrimenti chiudi e ricicla il capitale. <code>[nessuna fretta]</code></p>
+<p><strong>IGLN.L</strong> — Oro fisico ETC, 0,87 az., 0,0%, −16,9% (−11€).<br />
+Hold. L'oro va verso il peggior anno dal 2013 (Bloomberg): guerra Iran, tassi alti e dollaro forte hanno pesato. L'ETC è un hedge, non un investimento — a peso irrilevante (0,0%) non merita azioni. Trigger: se l'oro torna sopra $2.200/oz (+10%) la funzione di hedge si riattiva; sotto $1.800 la tesi è smentita dal regime di tassi reali positivi. <code>[nessuna fretta]</code></p>
+<p><strong>STLAP.PA</strong> — Stellantis, 94 az., 0,1%, <strong>−66,9% (−549€)</strong>.<br />
+In osservazione. <code>[nessuna fretta]</code> −66,9%, P/B 0,15, Piotroski 1. Stellantis cede la quota nella JV batterie a Samsung (Repubblica) — fa cassa, ma è un segnale di ritirata strategica dall'elettrico. <strong>Earnings il 28/1 — fra 28 giorni.</strong> A peso 0,1% la posizione è irrilevante per il portafoglio ma non per il fisco: se le earnings confermano la perdita operativa, vendere nel Q1 2027 genera un credito di ~€549 × 26% = €143. (Invariato dal 30/12.)</p>
+<p><strong>TSLA</strong> — Tesla, 1 az., 0,1%, −13,6% (−58€). <code>speculativo</code><br />
+In osservazione. <code>[nessuna fretta]</code> Earnings il 27/1. Posizione deliberatamente piccola. Nessuna azione.</p>
+<p><strong>SKYD + SKYD-WT</strong> — Skydance, 9 az. + 9 warrant, 0,0% combinato, combinato −21€. <code>speculativo</code><br />
+In osservazione. <code>[nessuna fretta]</code> Pagamento dividendo il 4/1 — fra 4 giorni. Earnings il 24/2. Azione e warrant si valutano insieme: il P&amp;L combinato è −21€. La distribuzione di warrant spiega il calo apparente del titolo.</p>
+<p><strong>601728.SS</strong> — China Telecom, 100 az., 0,0%, +2,8% (+3€).<br />
+In osservazione. <code>[nessuna fretta]</code> Cina in chiusura d'anno negativa (Bloomberg). Peso irrilevante. Il costo commissione su un'eventuale vendita peserebbe più del ricavato. (Invariato dal 30/12.)</p>
+<h3>Mercato in generale</h3>
+<h3>L'anno dei tassi alti: il 10Y USA chiude sopra il 5% per la prima volta dal 2001</h3>
+<p>Bloomberg riporta che il rendimento del Treasury decennale chiude il 2026 sopra il 5%, un livello che non si vedeva da 25 anni. I verbali FOMC rilasciati ieri sera confermano che la quasi totalità dei membri della Fed ritiene necessari ulteriori rialzi (ANSA, MarketWatch). Il mercato dei prediction (CNBC) è diviso: stesse probabilità per +25, +50 o +75 bps nel 2027.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- IDTM (1,6% del portafoglio) soffre meccanicamente: duration 7-10 anni con tassi in salita = prezzo in discesa. Non accumulare<br />
+- R2US (5,2%) è il primo danneggiato: le small cap non reggono il costo del debito sopra il 5%<br />
+- Il dollaro forte (EUR/USD a 1,06) gonfia il valore in euro delle posizioni USD — ma è un guadagno valutario, non reale<br />
+- Se la Fed alza di 75 bps nel 2027, l'S&amp;P 500 vedrà pressione sui multipli: VUAA (30,2%) ne risente</p>
+</blockquote>
+<h3>Petrolio: surplus 2027 all'orizzonte, Brent −4,4%</h3>
+<p>Bloomberg scrive che il mercato oil si prepara a un 2027 di surplus dopo un anno di crisi (guerra Iran, Hormuz). Il Brent chiude a $85,44, in calo del 4,4% nella seduta. Il gas ad Amsterdam scende a €63,91 (ANSA).</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- EQNR (8,3%), ENI (2,4%) e BKR (0,2%): tre posizioni legate al petrolio, peso combinato ~11%. Un Brent sotto $80 è il trigger di alleggerimento su EQNR<br />
+- INSW (8,4%): le tanker rates correlano al volume di greggio trasportato, non solo al prezzo — un surplus può significare più barili in mare<br />
+- BKR è il più fragile: servizi petroliferi = ciclo capex delle major. Se le major tagliano, il backlog si contrae</p>
+</blockquote>
+<h3>Piazza Affari regina 2026: +15%</h3>
+<p>Repubblica titola che Milano chiude il 2026 con un balzo del 15%, la miglior performance fra le borse europee. FTSE MIB a 51.683 nell'ultima seduta.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- PST (4,8%), ENI (2,4%), TGYM (1,4%): le tre posizioni italiane hanno beneficiato del rally. TGYM a +34% è il candidato all'alleggerimento<br />
+- Per Proxima: il retail italiano è stato premiato nel 2026 — l'appetito per il mercato domestico è il vento in poppa per il lancio<br />
+- Attenzione al 2027: fiducia dei consumatori ai minimi dal 2022 (ISTAT, Repubblica) potrebbe frenare il rally</p>
+</blockquote>
+<h3>Suggerimenti per il portafoglio</h3>
+<p>🔴 <strong>Da rivedere</strong> — RMS: vendi oggi per tax-loss harvest (credito fiscale ~€1.345). Ultima chance 2026.</p>
+<p>🟡 <strong>Da monitorare</strong> — BLK earnings 14/1, MMM earnings 19/1, BKR earnings 27/1: tre test ravvicinati nelle prime 4 settimane del 2027. Prepara i livelli di uscita.</p>
+<p>🟢 <strong>PAC mensile</strong> — Alex non ha un PAC attivo. Il piano Q1 è: vendita parziale TGYM → acquisto TTWO (+5 az.) e PFE (+5 az.).</p>
+<p>🔵 <strong>Cash management</strong> — Liquidità ~1.300€ (0,4%), quasi tutta in dollari. Dopo la vendita RMS (se eseguita: ~€9.604 lordi) la cassa sale a ~€10.900 — sufficiente per le operazioni Q1 (TTWO + PFE) e per iniziare a costruire la quota obbligazionaria se i tassi si stabilizzano.</p>
+        </div>
+      </details>
+      
+
+    
+
+      
+        
+      <details class="sez" id="sez-2">
+        <summary>
+          <span class="num">2</span>
+          <span class="tt"><h2>Macro &amp; Geopolitica</h2><span class="anteprima">Verbali FOMC: la Fed vuole alzare ancora, inflazione &#34;stalled&#34; · Oro: peggior anno dal 2013, Bitcoin al minimo dal crol…</span></span>
+          <span class="freccia" aria-hidden="true"></span>
+        </summary>
+        <div class="corpo">
+          
+          
+<h3>Verbali FOMC: la Fed vuole alzare ancora, inflazione "stalled"</h3>
+<p>I verbali della riunione dell'8-9 dicembre (pubblicati ieri sera, Fed.gov) mostrano che quasi tutti i membri del FOMC ritengono necessari ulteriori rialzi dei tassi. MarketWatch riporta che la Fed era "worried about unyielding US inflation" e che i funzionari hanno segnalato la disponibilità ad alzare più aggressivamente nel 2027. Il prediction market (Polymarket via CNBC) dà probabilità simili a +25, +50 e +75 bps l'anno prossimo.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- Il 10Y sopra il 5% rende IDTM un investimento in perdita meccanica nel breve. L'allocazione bond va rallentata<br />
+- Il costo del debito aziendale sale: comprime i multipli P/E di tutto il mercato, in particolare growth e small cap<br />
+- Per Proxima: i tassi alti sono una <strong>finestra di opportunity</strong> per posizionare il messaggio — "il tuo conto deposito rende il 3%, il nostro portafoglio diversificato rende il 5% netto con meno rischio del singolo titolo"<br />
+- Il dollaro forte (DXY +2,46% nel mese) riduce i rendimenti EM in valuta locale — EIMI ne soffre</p>
+</blockquote>
+<h3>Oro: peggior anno dal 2013, Bitcoin al minimo dal crollo FTX</h3>
+<p>Bloomberg riporta che l'oro si avvia verso la peggiore performance annuale dal 2013, schiacciato dalla guerra USA-Iran, dal disfacimento delle scommesse AI e dallo spostamento globale verso politiche monetarie restrittive. In parallelo, il FT segnala che Bitcoin va verso il peggior anno dal crollo FTX, per timori legati alla crittografia (AI e quantum computing che minacciano i wallet).</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- IGLN (0,0%): la funzione di hedge dell'oro non sta funzionando in un regime di tassi reali positivi e dollaro forte. La posizione è irrilevante per peso<br />
+- Il crollo dell'oro mette a rischio il settore dei gold loan in India (CNBC): effetto indiretto su EM e su fondi esposti all'India (EIMI)<br />
+- Per Proxima: l'oro e il crypto sono i due asset che il retail italiano sovrappesa per "protezione" — un contenuto educativo su "quando l'hedge non funziona" è attuale</p>
+</blockquote>
+<h3>Stellantis cede la JV batterie a Samsung, Marelli esce dalla Chapter 11</h3>
+<p>Repubblica riporta che Stellantis vende la sua quota nella joint venture per le batterie a Samsung — fa cassa ma si ritira dall'elettrico verticale. In parallelo, il Tribunale del Delaware approva il piano di riorganizzazione di Marelli (Il Sole 24 Ore), con riduzione del debito e nuova proprietà.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- STLAP (0,1%): la cessione della JV batterie conferma la strategia di sopravvivenza, non di crescita. Il Piotroski a 1 non migliora<br />
+- La filiera auto europea è in ristrutturazione profonda: Marelli, Stellantis, Fantic (Il Sole) — tutti in difficoltà<br />
+- Per Proxima: "non investire nel settore auto europeo" è un messaggio di educazione finanziaria concreto e attuale</p>
+</blockquote>
+        </div>
+      </details>
+      
+
+    
+
+      
+        
+      <div class="evidenza-etichetta">Occasioni</div>
+        
+      <section class="sez fissa" id="sez-3">
+        <div class="testa">
+          <span class="num">3</span>
+          <div class="tt"><h2>Occasioni — segnali MVF v5.1.5, settori e filiere</h2></div>
+        </div>
+        <div class="corpo">
+<p><strong>Mercato oggi:</strong> stress — VIX 16,82, sconto mediano dai massimi 21,3%. Settori in contrazione: materiali, tecnologia.</p>
+<h3>Filiere durevoli e anticrisi a prezzo interessante</h3>
+<p>Utility in un contesto difensivo: chi ha cassa e dividendo sostenibile con tassi alti.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Prezzo</th>
+<th>Valore intrinseco (upside)</th>
+<th>Prezzo ideale</th>
+<th>Semaforo</th>
+<th>Perché</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NTGY.MC</td>
+<td>Naturgy Energy Group</td>
+<td>31,70€</td>
+<td>62,81€ (+98%)</td>
+<td>34,55€ (MoS 45%)</td>
+<td>2 verdi · 3 gialli</td>
+<td>settore difensivo, sotto valore intrinseco del 98%, payout 76%, rend. netto Italia 3,34%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Voto parziale (522/1000, copertura 49%): mancano margini, crescita e ROIC spread. <strong>Da verificare nell'analisi completa:</strong> metriche di classe utility (rate base, regolazione, scadenze concessioni), copertura del dividendo con la cassa, rendimento netto Italia rispetto ai Treasury a 5%.</p>
+<h3>Qualità che il mercato ha reso accessibile</h3>
+<p>Semiconduttori in contrazione: il settore tech è al 22,8% di sconto mediano dai massimi.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Prezzo</th>
+<th>Valore intrinseco (upside)</th>
+<th>Prezzo ideale</th>
+<th>Semaforo</th>
+<th>Perché</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>429A.T</td>
+<td>Tekscend Photomask</td>
+<td>¥2.783</td>
+<td>¥2.980 (+7%)</td>
+<td>¥1.341 (MoS 55%)</td>
+<td>2 verdi · 4 gialli</td>
+<td>voto 744/1000 (parziale), 47% sotto i massimi 52w, tutto il settore tech in contrazione</td>
+</tr>
+</tbody>
+</table></div>
+<p>Verdetto: DA APPROFONDIRE — fra prezzo ideale e fair value (area WATCHLIST). Il prezzo è sopra il prezzo ideale ma sotto il valore intrinseco: non è un acquisto immediato. <strong>Da verificare:</strong> value-trap guard (EPS e FCF per azione in calo?), causa della discesa (settore o società?), crescita attesa vs realizzata.</p>
+<p>Nessun segnale oggi per: moat a sconto, ciclici in contrazione, filiere nuove.</p>
+<hr />
+<h3>Semiconduttori — il collo di bottiglia dei prossimi 5 anni</h3>
+<p>Lo sconto mediano del settore tech è al 22,8% dai massimi — in contrazione. I semiconduttori sono il nodo critico: AI, difesa, auto elettrica e telecomunicazioni dipendono tutti dalla stessa catena del valore. Il rame verso il primo calo annuale dal 2022 (Bloomberg) segnala che il ciclo industriale sottostante rallenta.</p>
+<p><strong>Candidati screener</strong> (top 3 — tutti dati TV, nessuna analisi MVF completa):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Market Cap</th>
+<th>PE</th>
+<th>Div. Yield</th>
+<th>Rel. Vol</th>
+<th>Upside analisti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BX:TSM</td>
+<td>TSMC</td>
+<td>$1.459B</td>
+<td>22,9x</td>
+<td>n.d.</td>
+<td>1,7x</td>
+<td>+63%</td>
+</tr>
+<tr>
+<td>BX:MTE</td>
+<td>MediaTek [MVF]</td>
+<td>voto 62/100</td>
+<td>V. intrinseco $1.265</td>
+<td>prezzo ideale $696</td>
+<td>PE 6,5x</td>
+<td>DY 0,1%</td>
+</tr>
+<tr>
+<td>SWB:1YD</td>
+<td>ASML</td>
+<td>$1.792B</td>
+<td>45,6x</td>
+<td>0,7%</td>
+<td>2,5x</td>
+<td>+20%</td>
+</tr>
+</tbody>
+</table></div>
+<p>TSMC è il proxy sviluppato più liquido per l'intero settore: PE 23x con upside analisti del 63%. MediaTek ha un voto MVF di 62/100 con valore intrinseco a $1.265 e prezzo ideale a $696 — lontano dal prezzo attuale. ASML resta cara (PE 46x) ma è il monopolista delle macchine EUV.</p>
+<p><strong>Verdetto filiera:</strong> aspetta. Il ciclo è in contrazione e i tassi alti comprimono i multipli. Accumula solo su discese significative (TSMC sotto $20 o MediaTek sotto $700).</p>
+<h3>Difesa — spesa strutturale in crescita</h3>
+<p>Il budget NATO continua a salire, Saipem si aggiudica un contratto offshore da $3 mld in Africa subsahariana (Il Sole 24 Ore). La difesa è il settore con la crescita più prevedibile nel prossimo decennio.</p>
+<p><strong>Candidati screener</strong> (top 3, dati TV):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Market Cap</th>
+<th>PE</th>
+<th>Div. Yield</th>
+<th>Rel. Vol</th>
+<th>Upside analisti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BX:RHM</td>
+<td>Rheinmetall</td>
+<td>$37,1B</td>
+<td>45,5x</td>
+<td>1,3%</td>
+<td>7,0x</td>
+<td>+34%</td>
+</tr>
+<tr>
+<td>BME:AIR</td>
+<td>Airbus</td>
+<td>$165,4B</td>
+<td>26,8x</td>
+<td>1,5%</td>
+<td>2,1x</td>
+<td>+11%</td>
+</tr>
+<tr>
+<td>NYSE:BA</td>
+<td>Boeing</td>
+<td>$127,5B</td>
+<td>17,7x</td>
+<td>n.d.</td>
+<td>0,8x</td>
+<td>+42%</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rheinmetall è il leader europeo puro della difesa terrestre. Boeing ha il PE più basso (17,7x) ma resta in ristrutturazione. Airbus è il più stabile.</p>
+<p><strong>Verdetto filiera:</strong> saldo reale su Rheinmetall o Airbus in caso di storno del 10%.</p>
+<h3>Energia Oil &amp; Gas — surplus 2027 ma turbolenza garantita</h3>
+<p>Bloomberg: il petrolio chiude l'anno con il maggior rialzo in 5 anni, ma il 2027 promette surplus <em>e</em> instabilità. Alex ha già 3 posizioni nel settore (EQNR 8,3%, ENI 2,4%, BKR 0,2% — peso combinato ~11%).</p>
+<p><strong>Candidati screener</strong> (top 2, dati TV, solo mercati sviluppati):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Market Cap</th>
+<th>PE</th>
+<th>Div. Yield</th>
+<th>Rel. Vol</th>
+<th>Upside analisti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NYSE:BP</td>
+<td>BP</td>
+<td>$113,4B</td>
+<td>12,8x</td>
+<td>4,6%</td>
+<td>0,8x</td>
+<td>+24%</td>
+</tr>
+<tr>
+<td>TSX:WCP</td>
+<td>Whitecap Resources</td>
+<td>$19,9B</td>
+<td>13,0x</td>
+<td>4,5%</td>
+<td>1,9x</td>
+<td>+40%</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Verdetto filiera:</strong> aspetta. L'esposizione oil di Alex è già all'11% — non aggiungere senza vendere qualcosa prima. BP potrebbe essere interessante sotto $30 come sostituto parziale di BKR se le earnings di gennaio deludono.</p>
+<h3>Shipping marittimo — frammentazione delle rotte commerciali</h3>
+<p>FT e Bloomberg segnalano "wild swings" nei metalli e frammentazione delle supply chain. INSW è già in portafoglio e il settore shipping è ben coperto con MAERSK. Alex ha il 14,6% del portafoglio nel trasporto marittimo (INSW + MAERSK): non aggiungere.</p>
+<p><strong>Verdetto filiera:</strong> esposizione sufficiente. Nessun nuovo candidato da proporre.</p>
+<h3>Riassicurazione — il settore che beneficia del caos</h3>
+<p>Con catastrofi naturali, guerre e cyber-rischi in aumento, la riassicurazione alza i premi. Munich Re è nel radar settoriale (vedi 3a).</p>
+<p><strong>Verdetto filiera:</strong> direzionale — MUV2.DE è il candidato da approfondire (vedi radar settoriale).</p>
+<h3>Consumer staples — difensivi in un mondo di tassi alti</h3>
+<p>Consumer staples laggard negli USA a un mese, ma i difensivi tornano interessanti quando il mercato ruota da growth a value (CNBC: "the market is shifting"). Alex ha già KO (1,2%).</p>
+<p><strong>Candidati screener</strong> (top 2, dati TV, solo mercati sviluppati):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Market Cap</th>
+<th>PE</th>
+<th>Div. Yield</th>
+<th>Rel. Vol</th>
+<th>Upside analisti</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NYSE:BTI</td>
+<td>British American Tobacco</td>
+<td>$123,8B</td>
+<td>14,8x</td>
+<td>5,6%</td>
+<td>0,7x</td>
+<td>+22%</td>
+</tr>
+<tr>
+<td>MUN:PEP</td>
+<td>PepsiCo</td>
+<td>$181,9B</td>
+<td>19,5x</td>
+<td>4,2%</td>
+<td>3,1x</td>
+<td>−2%</td>
+</tr>
+</tbody>
+</table></div>
+<p>BTI ha il rendimento più alto (5,6% lordo, ~3,5% netto Italia considerando la ritenuta UK allo 0%) e un PE ragionevole a 14,8x.</p>
+<p><strong>Verdetto filiera:</strong> saldo reale su BTI per chi cerca income. PepsiCo ha upside negativo: aspetta.</p>
+<p>Filiere presenti nello screener ma nessun candidato di qualità oggi sui soli mercati sviluppati: gestione rifiuti, helium/gas industriali, infrastrutture idriche, packaging/foreste (quasi tutti candidati EM o con dati insufficienti).</p>
+<hr />
+<h3>3a. Radar settoriale — dove il mercato ha sconti</h3>
+<h4>Assicurazioni — lo sconto mediano più basso (5,2%) ma con eccezioni notevoli</h4>
+<p>Le assicurazioni come settore non sono sotto pressione (sconto mediano dai massimi solo 5,2%), ma i due riassicuratori globali mostrano un upside importante sul valore intrinseco.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Prezzo</th>
+<th>Upside su V. intrinseco</th>
+<th>Sconto dai massimi 52w</th>
+<th>IQI</th>
+<th>Rend. netto Italia</th>
+<th>Voto (classe, copertura)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MUV2.DE</td>
+<td>Munich Re</td>
+<td>600€</td>
+<td>+90,3%</td>
+<td>0,7%</td>
+<td>67,6</td>
+<td>2,18%</td>
+<td>769/1000 (assicurazione, 40%)</td>
+</tr>
+<tr>
+<td>SREN.SW</td>
+<td>Swiss Re</td>
+<td>152,4 CHF</td>
+<td>+71,8%</td>
+<td>5,0%</td>
+<td>59,1</td>
+<td>1,96%</td>
+<td>690/1000 (assicurazione, 40%)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Munich Re</strong>: il voto è 769/1000 ma parziale (copertura 40%) — mancano crescita ricavi, crescita EPS, SBC, tasse e moat. L'upside del 90% sul valore intrinseco è impressionante, ma lo sconto dai massimi è solo 0,7%: il titolo è quasi ai massimi. Questo suggerisce che il valore intrinseco calcolato dai modelli è molto alto, non che il titolo è a sconto. Il rendimento netto Italia è solo 2,18% a causa della ritenuta tedesca al 26,4% (la convenzione dà diritto al 15%, ma il broker trattiene il 26,4% — il rimborso va chiesto al Bundeszentralamt, procedura lunga). <strong>Da verificare:</strong> combined ratio, riserve per catastrofi (il 2026 è stato un anno di eventi estremi), metriche assicurative specifiche. <strong>Interessante</strong>, ma non è un mispricing: è una quality stock vicina ai massimi. L'entrata ideale è su uno storno del 10-15%.</p>
+<p><strong>Swiss Re</strong>: stesso problema valutario amplificato — Svizzera trattiene il 35%, la convenzione dà 15%, il rimborso al fisco svizzero è ancora più complesso. Rendimento netto effettivo 1,96%, che sale a 2,57% solo con rimborso. Sconto dai massimi del 5%, più interessante di MUV2 dal punto di vista dell'entrata. <strong>In osservazione</strong>.</p>
+<p>Nessun moat Morningstar su nessuno dei due: "moat non valutato" (nessun test numerico superato).</p>
+<h4>Utility — un solo candidato ma con upside anomalo</h4>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Prezzo</th>
+<th>Upside su V. intrinseco</th>
+<th>Sconto dai massimi 52w</th>
+<th>IQI</th>
+<th>Rend. netto Italia</th>
+<th>Voto (classe, copertura)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>NTGY.MC</td>
+<td>Naturgy</td>
+<td>31,70€</td>
+<td>+98,1%</td>
+<td>2,2%</td>
+<td>52,2</td>
+<td>3,34%</td>
+<td>522/1000 (utility, 49%)</td>
+</tr>
+</tbody>
+</table></div>
+<p>L'upside del 98% è sospetto: il valore intrinseco calcolato (€62,81) è il doppio del prezzo, ma il voto è solo 522/1000 e la copertura metriche è al 49%. I modelli divergono molto (segnale giallo sulla dispersione). Lo sconto dai massimi è solo 2,2%: il titolo non è in sofferenza. Trattandosi di utility spagnola, il rendimento netto Italia è 3,34% (ritenuta trattenuta 19%, allineata alla convenzione). <strong>Sconto giustificato</strong>: il voto basso e la dispersione dei modelli non danno sufficiente confidenza. WATCHLIST, non azione.</p>
+<h4>Banche — nessun candidato nel radar oggi</h4>
+<h4>Sanità — nessun candidato nel radar oggi</h4>
+<hr />
+<h3>3b. Income Lab — costruzione portafoglio high income / dividend growth</h3>
+<p><strong>A) High Yield (rendimento cedolare immediato &gt;4%)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Settore</th>
+<th>Div. Yield netto IT</th>
+<th>Payout %</th>
+<th>Valuta</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IF.MI</td>
+<td>Banca IFIS</td>
+<td>Financial</td>
+<td>18,24%</td>
+<td>n.d.</td>
+<td>EUR</td>
+<td>Rendimento anomalo — verificare sostenibilità. Voto 284/1000: qualità bassa. Prima proposta</td>
+</tr>
+<tr>
+<td>RCS.MI</td>
+<td>RCS MediaGroup</td>
+<td>Media</td>
+<td>6,16%</td>
+<td>n.d.</td>
+<td>EUR</td>
+<td>Editoria italiana: rischio strutturale di settore ma yield elevato. Voto 607/1000. Prima proposta</td>
+</tr>
+<tr>
+<td>BMPS.MI</td>
+<td>Banca MPS</td>
+<td>Financial</td>
+<td>5,73%</td>
+<td>n.d.</td>
+<td>EUR</td>
+<td>Risanamento in corso. Voto 578/1000. Prima proposta</td>
+</tr>
+</tbody>
+</table></div>
+<p>Banca IFIS: yield del 18,24% è un segnale d'allarme, non un'opportunità — il voto MVF a 284/1000 suggerisce che il dividendo non è sostenibile o è un payout straordinario. <strong>Non comprare senza aver verificato il bilancio.</strong></p>
+<p>RCS MediaGroup: 6,16% netto su titolo italiano (nessuna doppia tassazione) è attraente; il voto a 607/1000 è decente. Il settore editoriale italiano è in declino strutturale ma RCS (Corriere della Sera, Gazzetta dello Sport) ha brand forti. Da approfondire.</p>
+<p>MPS: 5,73% netto, turnaround in corso. Il risanamento è reale ma il titolo resta volatile. Prima proposta.</p>
+<p><strong>B) Dividend Growth (crescita dividendo &gt;6% CAGR 5y)</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Settore</th>
+<th>Yield attuale netto IT</th>
+<th>CAGR 5y</th>
+<th>Valuta</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IES.DE</td>
+<td>Intesa Sanpaolo</td>
+<td>Financial</td>
+<td>5,62%</td>
+<td>n.d.</td>
+<td>EUR</td>
+<td>Voto 845/1000 — il più alto di tutti i candidati income. Prima proposta (come linea Xetra)</td>
+</tr>
+<tr>
+<td>BPE.MI</td>
+<td>BPER Banca</td>
+<td>Financial</td>
+<td>5,13%</td>
+<td>n.d.</td>
+<td>EUR</td>
+<td>Voto 671/1000. Banca italiana mid-cap con storia di crescita dividendo. Prima proposta</td>
+</tr>
+</tbody>
+</table></div>
+<p>Intesa Sanpaolo (IES.DE, linea Xetra): voto MVF 845/1000 è eccezionale. Rendimento netto 5,62% su titolo italiano (zero ritenuta estera su Xetra per Intesa, che è società italiana). È probabilmente il miglior candidato income dell'intero Tier 1 per rapporto qualità/rendimento.</p>
+<p><strong>C) High Income alternativo</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Strumento</th>
+<th>Tipo</th>
+<th>Yield / Cedola</th>
+<th>Duration</th>
+<th>Liquidità</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDTM.L</td>
+<td>ETF Treasury 7-10Y</td>
+<td>~3,8% (cedola media del sottostante)</td>
+<td>7-10 anni</td>
+<td>Alta</td>
+<td>Già in portafoglio (1,6%). Con il 10Y a 5,06% il rendimento cedolare sale ma il prezzo scende. Non accumulare fino al plateau dei tassi</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Idea PAC del mese</strong>: IES.DE (Intesa Sanpaolo su Xetra) — voto MVF 845/1000, rendimento netto Italia 5,62%, zero complicazioni fiscali per un investitore italiano. Attenzione: le banche italiane hanno beneficiato del rally 2026 di Piazza Affari (+15%) e sono vicine ai massimi. L'entrata ideale è su uno storno del settore bancario europeo.</p>
+<hr />
+<h3>3c. Moat Watch — vantaggi competitivi, chi entra e chi esce</h3>
+<p><strong>Wide (rating Morningstar, fonte VanEck/Morningstar Wide Moat Focus Index)</strong></p>
+<p>Dati aggiornati al 18 settembre 2026. P/FV = prezzo / fair value Morningstar alla data del 4 settembre 2026 — <strong>quasi 4 mesi fa</strong>: i fair value Morningstar potrebbero essere cambiati.</p>
+<p><strong>Ingressi recenti nel VanEck MOAT</strong> (titoli Wide diventati abbastanza scontati da entrare):</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>P/FV Morningstar (4/9/26)</th>
+<th>Prezzo attuale</th>
+<th>Upside MVF</th>
+<th>IQI</th>
+<th>Nota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GOOGL</td>
+<td>0,78</td>
+<td>$282</td>
+<td>−70,9%</td>
+<td>58,7</td>
+<td>Test numerico confermato. Divergenza: Morningstar lo vede a sconto, MVF no (upside negativo)</td>
+</tr>
+<tr>
+<td>META</td>
+<td>0,73</td>
+<td>$705</td>
+<td>−38,7%</td>
+<td>45,5</td>
+<td>Test numerico confermato. Stessa divergenza: P/FV basso ma MVF non conferma</td>
+</tr>
+<tr>
+<td>TDG</td>
+<td>0,77</td>
+<td>$1.293</td>
+<td>−8,1%</td>
+<td>41,6</td>
+<td>TransDigm, difesa/aerospazio. Test numerico confermato</td>
+</tr>
+<tr>
+<td>TSCO</td>
+<td>0,76</td>
+<td>$36</td>
+<td>−16,7%</td>
+<td>51,9</td>
+<td>Tractor Supply, retail rurale. MVF non conferma (upside negativo)</td>
+</tr>
+<tr>
+<td>TXN</td>
+<td>0,80</td>
+<td>$287</td>
+<td>−64,3%</td>
+<td>42,5</td>
+<td>Texas Instruments, semiconduttori. Test numerico non confermato. Divergenza forte</td>
+</tr>
+<tr>
+<td>MPWR</td>
+<td>0,74</td>
+<td>$1.406</td>
+<td>−80,1%</td>
+<td>49,1</td>
+<td>Monolithic Power, semiconduttori. Divergenza estrema: MVF vede il titolo molto sopravvalutato</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Divergenze Morningstar vs MVF</strong>: GOOGL, META, TXN e MPWR sono "scontati" secondo il P/FV Morningstar di settembre, ma il MVF calcola un upside negativo (il titolo costa più del valore intrinseco MVF). Questo succede quando i due metodi usano tassi di crescita o costi del capitale diversi. <strong>Non sono acquisti</strong>: la divergenza va risolta prima.</p>
+<p><strong>NKE</strong> (Nike): P/FV 0,41 — il più scontato dell'indice. Ma il MVF non conferma (upside −13,6%). La tesi è che Nike è in ristrutturazione profonda: il P/FV basso potrebbe riflettere un fair value Morningstar obsoleto.</p>
+<p><strong>Uscite per moat</strong> (Morningstar ha declassato il vantaggio competitivo — segnale grave):</p>
+<ul>
+<li><strong>TRU</strong> (TransUnion) — uscita per moat sia a settembre che a giugno 2026. Se era in watchlist, non lo è più</li>
+<li><strong>CSGP</strong> (CoStar Group), <strong>WDAY</strong> (Workday), <strong>ORCL</strong> (Oracle), <strong>NOW</strong> (ServiceNow), <strong>EFX</strong> (Equifax), <strong>CRM</strong> (Salesforce), <strong>ADBE</strong> (Adobe): tutte uscite per moat a giugno 2026. Il tema è lo stesso: il software enterprise ha perso il moat Wide agli occhi di Morningstar. L'AI generativa sta erodendo i fossati degli incumbent SaaS</li>
+</ul>
+<p><strong>Uscite per prezzo</strong> (restano Wide ma sono salite troppo):</p>
+<ul>
+<li><strong>WST</strong> (West Pharmaceutical): P/FV non disponibile, upside MVF −60%. Resta Wide ma molto cara</li>
+<li><strong>MAS</strong> (Masco): P/FV 0,86, upside MVF +31% — l'unico caso in cui MVF e Morningstar concordano su un valore ragionevole</li>
+</ul>
+<p><strong>Narrow (solo test numerico, NON Morningstar)</strong></p>
+<p>Moat numerico — NON è il rating Morningstar. Test: ROIC sopra il costo del capitale per 4 anni su 5, ROIC incrementale positivo a 3 anni.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Ticker</th>
+<th>Nome</th>
+<th>Prezzo</th>
+<th>Voto MVF</th>
+<th>IQI</th>
+<th>Upside V. intrinseco</th>
+<th>Nuovo oggi</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GSK.L</strong></td>
+<td>GSK plc</td>
+<td>£19,23</td>
+<td>563/1000</td>
+<td>47,0</td>
+<td>−98,7%</td>
+<td>✅ Sì</td>
+</tr>
+<tr>
+<td>UTHR</td>
+<td>United Therapeutics</td>
+<td>$552,87</td>
+<td>678/1000</td>
+<td>45,7</td>
+<td>−35,5%</td>
+<td>No</td>
+</tr>
+<tr>
+<td>RWAY.MI</td>
+<td>Rai Way</td>
+<td>€4,585</td>
+<td>652/1000</td>
+<td>41,4</td>
+<td>−9,3%</td>
+<td>No</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>GSK.L entra oggi</strong> nel test numerico del moat: ROIC sopra WACC confermato, ROIC incrementale positivo a 3 anni. Ma l'upside è −98,7%: il prezzo è quasi il doppio del valore intrinseco MVF. <strong>Moat numerico da verificare su Morningstar.</strong> Non è un acquisto: è una segnalazione che il moat competitivo sembra esserci, ma il prezzo è troppo alto.</p>
+<p>RWAY.MI: upside −9,3%, più vicino al valore intrinseco ma ancora sopra. Rendimento netto Italia 5,31% — interessante come income se il prezzo scende del 10%.</p></div>
+      </section>
+
+      
+
+    
+
+      
+        
+      <details class="sez" id="sez-4">
+        <summary>
+          <span class="num">4</span>
+          <span class="tt"><h2>Fintech globale</h2><span class="anteprima">Google Gemini: l&#39;hack &#34;materiale&#34; che non è stato spiegato</span></span>
+          <span class="freccia" aria-hidden="true"></span>
+        </summary>
+        <div class="corpo">
+          
+          
+<h3>Google Gemini: l'hack "materiale" che non è stato spiegato</h3>
+<p>CNBC riporta che Alphabet ha dichiarato alla SEC che un hack legato ai suoi modelli Gemini è stato "materiale" — ma non ha spiegato perché. È il primo caso di disclosure SEC legato a una violazione di modelli AI.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- Per Proxima: la cybersecurity dei modelli AI è il tema emergente del 2027. Se Proxima usa modelli AI per il portafoglio o per il marketing, la sicurezza dei dati dei clienti è un rischio regolatorio da presidiare<br />
+- MarketWatch nota che i titoli cybersecurity (PANW, CRWD, OKTA) hanno avuto guadagni a tre cifre nel 2026 e sono previsti in ulteriore crescita nel 2027: "AI-linked breaches could be the tip of the iceberg"<br />
+- AKAM (in portafoglio, 1 azione) opera nel segmento CDN/security e potrebbe beneficiare indirettamente</p>
+</blockquote>
+        </div>
+      </details>
+      
+
+    
+
+      
+        
+      <details class="sez" id="sez-5">
+        <summary>
+          <span class="num">5</span>
+          <span class="tt"><h2>Regolamentazione</h2><span class="anteprima">Legge californiana sui social media: il giudice respinge Google, Meta e TikTok</span></span>
+          <span class="freccia" aria-hidden="true"></span>
+        </summary>
+        <div class="corpo">
+          
+          
+<h3>Legge californiana sui social media: il giudice respinge Google, Meta e TikTok</h3>
+<p>Un giudice federale ha respinto il tentativo di Google, Meta e TikTok di bloccare una legge californiana che limita i rischi di dipendenza da social media per i minori sotto i 16 anni (CNBC). È la prima volta che una legge di questo tipo supera una sfida legale da parte delle Big Tech.</p>
+<blockquote>
+<p><strong>Perché ti riguarda:</strong><br />
+- Per Proxima: la regolamentazione dei minori online è il precedente per la regolamentazione della vendita di prodotti finanziari ai giovani. Se Proxima punta ai giovani investitori (18-25), il framework legale del "rischio dipendenza" potrebbe estendersi al fintech (gamification del trading)<br />
+- Opportunità content marketing: "Come proteggere il tuo futuro finanziario senza la dopamina del trading" — un contenuto anti-gamification posiziona Proxima come il player responsabile</p>
+</blockquote>
+        </div>
+      </details>
+      
+
+    
+
+      
+        
+      <details class="sez" id="sez-6">
+        <summary>
+          <span class="num">6</span>
+          <span class="tt"><h2>Competitor</h2><span class="anteprima">Nessuna mossa strategica rilevante dei competitor italiani nelle ultime 36 ore</span></span>
+          <span class="freccia" aria-hidden="true"></span>
+        </summary>
+        <div class="corpo">
+          
+          
+<h3>Nessuna mossa strategica rilevante dei competitor italiani nelle ultime 36 ore</h3>
+<p><strong>Idea di differenziazione</strong>: il FT pubblica "How to thrive in volatile markets" citando stoicismo, diversificazione e visione di lungo termine. I competitor italiani (Moneyfarm, Scalable, Trade Republic) spingono sul trading frequente e sulla gamification. Proxima può posizionarsi come l'anti-gamification: "il tuo portafoglio non è un gioco, è il tuo futuro". Il 2026 ha dimostrato che chi ha tenuto un portafoglio diversificato (Piazza Affari +15%, S&amp;P 500 piatto, EM −5%) ha fatto meglio di chi ha inseguito il momentum.</p>
+        </div>
+      </details>
+      
+
+    
+
+      
+        
+      <details class="sez" id="sez-7">
+        <summary>
+          <span class="num">7</span>
+          <span class="tt"><h2>Marketing &amp; Growth case study</h2><span class="anteprima">Ellevest: il robo-advisor che ha trovato un angolo ignorato (donne investitrici)</span></span>
+          <span class="freccia" aria-hidden="true"></span>
+        </summary>
+        <div class="corpo">
+          
+          
+<h3>Ellevest: il robo-advisor che ha trovato un angolo ignorato (donne investitrici)</h3>
+<p>Bloomberg intervista Sylvia Kwan, CEO di Ellevest, che ha costruito un robo-advisor dedicato alle donne. Il suo insight chiave: "un portafoglio matematicamente ottimizzato non è ottimo per le persone" — perché ignora il gap salariale, la longevità maggiore e le interruzioni di carriera delle donne.</p>
+<p><strong>Tre applicazioni per Proxima:</strong><br />
+1. <strong>L'angolo ignorato esiste anche in Italia</strong>: il piccolo investitore 1-5k€ è il "segmento donna" di Ellevest — tutti sanno che esiste, nessuno lo serve<br />
+2. <strong>Il messaggio funziona al contrario</strong>: "non ottimizzare il portafoglio per il rendimento massimo, ottimizzalo per la tua vita" — più potente di "rendimento medio annuo 8%"<br />
+3. <strong>Il naming</strong>: Ellevest ha un nome che comunica immediatamente il target. Meridia/Alveo/Radice devono fare lo stesso per il piccolo risparmiatore</p>
+        </div>
+      </details>
+      
+
+    
+
+      
+        
+      <details class="sez" id="sez-8">
+        <summary>
+          <span class="num">8</span>
+          <span class="tt"><h2>Educazione finanziaria</h2><span class="anteprima">a) Idea per i canali: &#34;L&#39;anno in cui il cash ha battuto quasi tutto&#34; · b) Insight di posizionamento</span></span>
+          <span class="freccia" aria-hidden="true"></span>
+        </summary>
+        <div class="corpo">
+          
+          
+<h3>a) Idea per i canali: "L'anno in cui il cash ha battuto quasi tutto"</h3>
+<p>Con il 10Y a 5,06%, un conto deposito italiano al 3-4% ha battuto S&amp;P 500, EM, oro e crypto nel 2026. Il paradosso: chi "non ha investito" ha fatto meglio di chi ha comprato quasi qualunque asset class tranne Piazza Affari. Il post spiega perché non è una regola generale (inflazione al 4% = rendimento reale negativo anche sul cash) e quando il cash torna a essere un'asset class.</p>
+<h3>b) Insight di posizionamento</h3>
+<p>La fiducia dei consumatori italiani è ai minimi dal 2022 (ISTAT, Repubblica). Questo è il momento in cui il messaggio di Proxima ha più presa: "non stai investendo perché non sai come, non perché non hai i soldi". Il piccolo risparmiatore italiano ha i soldi sul conto corrente e ha paura — Proxima è la risposta alla paura, non all'avidità.</p>
+        </div>
+      </details>
+      
+
+    
+
+      
+        
+      <details class="sez" id="sez-9">
+        <summary>
+          <span class="num">9</span>
+          <span class="tt"><h2>To-do del giorno</h2><span class="anteprima">RMS: decidi entro chiusura Euronext Paris (17:30 CET) — vendere genera ~€1.345 di credito fiscale. Domani è il 2027 e l…</span></span>
+          <span class="freccia" aria-hidden="true"></span>
+        </summary>
+        <div class="corpo">
+          
+          
+<ol>
+<li><strong>RMS: decidi entro chiusura Euronext Paris (17:30 CET)</strong> — vendere genera ~€1.345 di credito fiscale. Domani è il 2027 e la minus non compensa più le plus del 2026</li>
+<li><strong>PFE: piazza ordine limit per 5 azioni a $26,50</strong> — stacco dividendo il 22/1, compra prima di quella data</li>
+<li><strong>Verifica ricevuta pagamento dividendo SKYD</strong> — previsto il 4/1 (fra 4 giorni)</li>
+<li><strong>Prepara il piano Q1 2027</strong>: TGYM alleggerimento → TTWO +5 az. + PFE +5 az. Metti il promemoria per la prima settimana di gennaio</li>
+<li><strong>Stagione earnings</strong>: segna in calendario BLK 14/1, MMM 19/1, PFE e EQNR 2/2 — i primi test del 2027</li>
+</ol>
+        </div>
+      </details>
+      
+
+    
+
+  
+
+  <footer class="piede">Proxima Daily · generato il 2026-12-31 01:19 · uso personale</footer>
+</div>
+
+<script>
+  // Espandi / comprimi tutto, apertura da link (#sez-4) e stampa completa.
+  (function () {
+    var tutte = function () { return document.querySelectorAll('details.sez'); };
+    document.querySelectorAll('.comandi button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var apri = b.getAttribute('data-azione') === 'apri';
+        tutte().forEach(function (d) { d.open = apri; });
+      });
+    });
+    var apriDaHash = function () {
+      var id = decodeURIComponent(location.hash.slice(1));
+      var el = id && document.getElementById(id);
+      if (el && el.tagName === 'DETAILS') { el.open = true; el.scrollIntoView(); }
+    };
+    window.addEventListener('hashchange', apriDaHash);
+    apriDaHash();
+    window.addEventListener('beforeprint', function () { tutte().forEach(function (d) { d.open = true; }); });
+  })();
+</script>
+</body>
+</html>
